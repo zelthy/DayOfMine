@@ -1,0 +1,8 @@
+.git
+.env
+frontend/node_modules
+backend/target
+**/__pycache__
+**/*.log
+*.zip
+*.tar.gz

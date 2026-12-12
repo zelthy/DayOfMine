@@ -1,0 +1,1 @@
+ALTER TABLE todos MODIFY COLUMN due_time INT NULL;

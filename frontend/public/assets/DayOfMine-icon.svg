@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254">
+  <title>DayOfMine Icon</title>
+  <desc>DayOfMine 项目图标</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fcfaf9"/>
+      <stop offset="1" stop-color="#f7f3f2"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#23375f"/>
+      <stop offset="1" stop-color="#1b2d50"/>
+    </linearGradient>
+  </defs>
+  <rect width="1254" height="1254" fill="#ffffff"/>
+  <rect x="74" y="74" width="1106" height="1106" rx="225" fill="url(#tile)"/>
+  <path d="M 430 325 H 610 C 825 325 900 465 900 657 C 900 850 825 989 610 989 H 430 Z M 555 450 V 864 H 610 C 735 864 775 785 775 657 C 775 529 735 450 610 450 Z" fill="url(#mark)" fill-rule="evenodd"/>
+</svg>

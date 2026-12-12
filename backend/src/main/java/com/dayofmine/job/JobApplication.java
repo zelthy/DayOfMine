@@ -1,0 +1,5 @@
+package com.dayofmine.job;
+import com.dayofmine.common.BaseEntity;import jakarta.persistence.*;import java.time.LocalDate;
+@Entity @Table(name="job_applications") public class JobApplication extends BaseEntity{
+ @Column(name="user_id",nullable=false)public Long userId;@Column(nullable=false,length=180)public String companyName;public String companyShortName;@Column(nullable=false,length=180)public String positionName;@Column(nullable=false,length=32)public String recruitmentType;public String location;public String salaryRange;@Column(columnDefinition="MEDIUMTEXT")public String jdText;@Column(length=1000)public String jdUrl;public String channel;public String resumeVersion;public LocalDate appliedDate;public LocalDate deadline;@Column(nullable=false,length=32)public String statusCode="FAVORITE";@Column(nullable=false,length=32)public String boardStage="submitted";public Integer boardSortOrder=0;public String contactName;public String contactDetails;public LocalDate followUpDate;@Column(nullable=false,length=24)public String priority="MEDIUM";@Column(columnDefinition="TEXT")public String notes;@Version public long version;
+}

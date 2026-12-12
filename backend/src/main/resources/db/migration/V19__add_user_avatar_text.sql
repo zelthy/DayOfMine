@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN avatar_text VARCHAR(3) NULL;

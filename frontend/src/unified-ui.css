@@ -1,0 +1,1439 @@
+/* Shared workspace design, based on the reviewed local preview. */
+:root{--ui-muted:#596370;--ui-green:#17643f;--ui-blue:#245ea8;--ui-orange:#855000;--ui-card-radius:12px;--ui-control-radius:8px}
+.shell .sidebar{width:248px;padding:28px 16px 16px}
+.shell .main{margin-left:248px}
+.shell .brand{padding:0 10px 30px}
+.shell .nav-groups{padding-top:0}
+.shell .nav-group+.nav-group{margin-top:23px}
+.shell .nav-label{font-size:14px;font-weight:500;color:var(--ui-muted);margin:0 13px 8px}
+.shell .nav-item{height:44px;font-size:16px;padding:0 13px;gap:12px;margin:2px 0}
+.shell .nav-item .el-icon{font-size:18px;width:18px}
+.shell .topbar{height:68px;min-height:68px;padding:0 36px;border-bottom:1px solid var(--divider);background:var(--bg)}
+.shell .topbar .breadcrumb{font-size:16px}
+.shell .content{max-width:1680px;padding:34px 34px 40px}
+.shell .content .workspace-page{padding:0;margin:0;max-width:none;min-width:0;color:var(--text);background:transparent;font-size:16px}
+.shell .content .workspace-page :is(.page-head,.page-header,.interviews-head){display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;min-height:76px;margin:0 0 28px;padding:0}
+.shell .content .workspace-page :is(.page-head,.page-header,.interviews-head) h1{font-size:32px;line-height:40px;letter-spacing:-.8px;font-weight:650;margin:0;color:var(--text)}
+.shell .content .workspace-page :is(.page-head,.page-header,.interviews-head) p{font-size:16px;line-height:20px;font-weight:400;margin:7px 0 0;letter-spacing:0;color:var(--ui-muted)}
+.shell .content .workspace-page .page-head-actions{padding:0;gap:10px;align-items:center;flex-wrap:wrap}
+.shell .content .workspace-page :is(.el-button:not(.is-text):not(.is-circle),.primary-btn,.secondary-btn,.btn){height:40px;min-height:40px;padding:0 16px;border-radius:var(--ui-control-radius);font-size:16px;font-weight:500;line-height:20px}
+.shell .content .workspace-page .el-button+.el-button{margin-left:0}
+.shell .content .workspace-page .primary-btn{background:var(--text);color:#fff}
+.shell .content .workspace-page .el-button.is-text{font-size:16px}
+.shell .content .workspace-page :is(.card,.panel,.study-direction-group,.study-overview,.interview-shell,.workspace){border:1px solid var(--border);border-radius:var(--ui-card-radius);background:var(--surface);box-shadow:none}
+.shell .content .workspace-page .card{padding:24px}
+.shell .content .workspace-page h2{font-size:20px;font-weight:650;line-height:26px;color:var(--text);margin:0}
+.shell .content .workspace-page .section-kicker{display:none}
+.shell .content .workspace-page .section-description{font-size:16px;line-height:19px;color:var(--ui-muted);margin:4px 0 0}
+.shell .content .workspace-page :is(.stat-grid,.stats-grid){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 24px}
+.shell .content .workspace-page .stat-card{min-height:0;padding:20px 24px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:none}
+.shell .content .workspace-page .stat-card>:is(span,small){display:block;color:var(--ui-muted);font-size:14px;line-height:18px}
+.shell .content .workspace-page .stat-card>:is(span,.stat-label){font-size:16px;color:var(--text-secondary);font-weight:400}
+.shell .content .workspace-page .stat-card>strong{font-size:32px;font-weight:600;line-height:36px;margin:9px 0;color:var(--text)}
+.shell .content .workspace-page .stat-card>strong.success-number{color:var(--text)!important}
+.shell .content .workspace-page .el-input__wrapper{border-radius:8px;min-height:40px;font-size:16px}
+.shell .content .workspace-page .action-button{border:0;background:transparent;min-height:32px;border-radius:6px;color:var(--ui-muted);box-shadow:none}
+.shell .content .workspace-page .action-button--icon{width:32px;height:32px;padding:0}
+.shell .content .workspace-page .action-button:hover{background:var(--surface-3);color:var(--text)}
+.shell .content .workspace-page .action-button--delete:hover{color:var(--danger);background:var(--danger-soft)}
+.shell .content .workspace-page .status-pill{font-size:14px;border-radius:5px;min-height:21px;line-height:19px;padding:1px 7px}
+.shell .content .workspace-page .status-pill i{width:4px;height:4px}
+
+/* Dashboard: independent draggable columns and a quiet text hierarchy. */
+.shell .content .dashboard-page .dashboard-top-level-grid{gap:24px}
+.shell .content .dashboard-page .dashboard-top-level-grid .dashboard-top-level-contents{margin-bottom:0}
+.shell .content .dashboard-page .dashboard-primary-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:24px;align-items:start}
+.shell .content .dashboard-page :is(.dashboard-left-column,.dashboard-right-column){gap:24px;min-width:0}
+.shell .content .dashboard-page .section-heading{margin:0 0 16px;padding:0;gap:12px;align-items:center}
+.shell .content .dashboard-page .current-learning-card{padding:0;border:0;border-radius:0;background:transparent}
+.shell .content .dashboard-page .current-learning-list{gap:0}
+.shell .content .dashboard-page .current-learning-item{padding:18px 0;border:0;border-bottom:1px solid var(--divider);border-radius:0;box-shadow:none;background:none}
+.shell .content .dashboard-page .current-learning-item:last-child{border-bottom:0}
+.shell .content .dashboard-page .current-learning-heading strong{font-size:16px;font-weight:600}
+.shell .content .dashboard-page .current-learning-plan{margin-top:8px;font-size:16px;color:var(--text-secondary);gap:16px}
+.shell .content .dashboard-page .current-learning-plan b{font-size:14px;font-weight:400;color:var(--ui-muted)}
+.shell .content .dashboard-page .current-learning-progress{height:4px;background:#e1e5eb;margin-top:12px}
+.shell .content .dashboard-page .current-learning-progress span{background:var(--ui-progress)}
+.shell .content .dashboard-page .study-summary-status{font-size:14px;line-height:20px;padding:0 7px;border:0;border-radius:5px}
+.shell .content .dashboard-page .study-summary-status.is-in_progress{color:var(--ui-blue);background:var(--accent-soft)}
+.shell .content .dashboard-page .study-summary-status.is-completed{color:var(--ui-green);background:var(--success-soft)}
+.shell .content .dashboard-page .current-learning-item small{font-size:14px;color:var(--ui-muted)}
+.shell .content .dashboard-page .todo-section{padding:16px 0;margin:0;border-top:1px solid var(--divider)}
+.shell .content .dashboard-page .todo-section-heading{margin-bottom:8px}
+.shell .content .dashboard-page .todo-section-heading strong{font-size:16px;font-weight:600}
+.shell .content .dashboard-page .todo-section-heading span{font-size:14px;color:var(--ui-muted)}
+.shell .content .dashboard-page .todo-row{padding:12px 0;gap:10px;border-bottom:1px solid var(--divider);min-height:0}
+.shell .content .dashboard-page .todo-row:last-child{border-bottom:0}
+.shell .content .dashboard-page .todo-copy{min-width:0;flex:1}
+.shell .content .dashboard-page .todo-copy strong{font-size:16px;font-weight:500;line-height:21px;white-space:normal;overflow-wrap:anywhere}
+.shell .content .dashboard-page .todo-copy small{font-size:14px;color:var(--ui-muted);line-height:18px}
+.shell .content .dashboard-page .todo-check{width:18px;height:18px;border:1px solid #ccd2d9;border-radius:50%;background:transparent;flex:none;display:flex;align-items:center;justify-content:center;padding:0;margin-top:3px;color:var(--ui-green)}
+.shell .content .dashboard-page .todo-check .el-icon{font-size:14px}
+.shell .content .dashboard-page .todo-upcoming-row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:start;gap:10px}
+.shell .content .dashboard-page .todo-upcoming-time{width:68px;min-width:68px;white-space:nowrap;font-size:14px}
+.shell .content .dashboard-page .todo-upcoming-time small{font-size:14px;white-space:nowrap;line-height:18px}
+.shell .content .dashboard-page .todo-actions{gap:2px;flex:none}
+.shell .content .dashboard-page .todo-action{height:26px;width:26px;padding:0;border:0}
+.shell .content .dashboard-page .todo-action .el-icon{font-size:16px}
+.shell .content .dashboard-page .todo-heading-actions{gap:10px;flex-wrap:wrap}
+.shell .content .dashboard-page .todo-empty{font-size:16px;line-height:20px;color:var(--ui-muted);margin:8px 0}
+.shell .content .dashboard-page .completed-toggle{border:0;background:none;color:var(--ui-muted);font:inherit;font-size:16px;padding:0;cursor:pointer;line-height:24px}
+.shell .content .dashboard-page :is(.completed-learning,.completed-todos){border-top:1px solid var(--divider);padding-top:14px;margin-top:4px}
+.shell .content .dashboard-page .completed-todos{order:4}
+.shell .content .dashboard-page .completed-learning-list p{display:flex;gap:16px;justify-content:space-between;font-size:16px;color:var(--text-secondary);padding:10px 0;margin:0}
+.shell .content .dashboard-page .completed-learning-list p span:last-child{font-size:14px;color:var(--ui-muted)}
+.shell .content .dashboard-page .pipeline-row{padding:13px 0;font-size:16px}
+
+/* Jobs: one view at a time; both keep the existing edit and stage-management flows. */
+.shell .content .jobs-list-page .jobs-view-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+.shell .content .workspace-page .view-switch{display:flex;gap:2px;border:1px solid var(--border);padding:3px;border-radius:8px;background:var(--surface);flex:none}
+.shell .content .workspace-page .view-switch button{height:29px;padding:0 14px;border:0;border-radius:5px;background:transparent;color:var(--ui-muted);font:inherit;font-size:16px;cursor:pointer}
+.shell .content .workspace-page .view-switch button[aria-pressed=true]{background:var(--ui-selected-bg);color:var(--ui-selected-ink);box-shadow:none}
+.shell .content .jobs-list-page .jobs-view-toolbar .toolbar-actions{display:flex;gap:8px;align-items:center}
+.shell .content .jobs-list-page .compact-input{width:252px}
+.shell .content .jobs-list-page .table-card{padding:0;overflow:hidden}
+.shell .content .jobs-list-page .table-toolbar{padding:20px 22px;margin:0}
+.shell .content .jobs-list-page .el-table{font-size:16px;--el-table-header-bg-color:#fff;--el-table-row-hover-bg-color:var(--hover)}
+.shell .content .jobs-list-page .el-table th.el-table__cell{font-size:14px;font-weight:500;color:var(--ui-muted);padding:12px 0;border-top:1px solid var(--divider)}
+.shell .content .jobs-list-page .el-table td.el-table__cell{padding:16px 0}
+.shell .content .jobs-list-page .el-table .cell{padding:0 20px}
+.shell .content .jobs-list-page .job-company-name{font-size:16px;font-weight:600}
+.shell .content .jobs-list-page .job-position-name{font-size:14px;color:var(--ui-muted)}
+.shell .content .jobs-list-page .el-pagination{margin:0;padding:14px 20px;border-top:1px solid var(--divider);font-size:14px}
+.shell .content .jobs-list-page .embedded-board-shell{margin:0;padding:0;border:0}
+.shell .content .board-page .embedded-board-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:0}
+.shell .content .board-page .embedded-board-heading h2{font-size:20px}
+.shell .content .board-page .embedded-board-heading p{font-size:14px;line-height:19px;color:var(--ui-muted);margin:4px 0 0}
+.shell .content .board-page .board-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.shell .content .board-page .board-column{border:1px solid #e6e9ed;border-radius:10px;background:var(--surface);padding:12px;min-height:260px}
+.shell .content .board-page .board-column>header{border:0;padding:2px 2px 12px}
+.shell .content .board-page .board-column>header span{font-size:16px;gap:7px}
+.shell .content .board-page .board-column>header b{font-size:14px;border-radius:4px;background:var(--surface);border:1px solid var(--border);padding:0 5px}
+.shell .content .board-page .board-column-hint{display:none}
+.shell .content .board-page .board-list{min-height:150px;padding-top:0}
+.shell .content .board-page .job-card{padding:14px;min-height:0;border-radius:9px;box-shadow:none;margin-bottom:10px}
+.shell .content .board-page .job-card-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.shell .content .board-page .job-company{font-size:14px;color:var(--ui-muted);font-weight:400;white-space:normal}
+.shell .content .board-page .job-card h3{font-size:16px;line-height:21px;font-weight:600;color:var(--text);margin:6px 0 0;white-space:normal;overflow-wrap:anywhere}
+.shell .content .board-page .job-type{font-size:14px;padding:1px 5px}
+.shell .content .board-page .job-status-line{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.shell .content .board-page .job-card-links{font-size:14px;gap:10px;min-height:0;margin-top:10px}
+.shell .content .board-page .job-card-links:empty{display:none}
+.shell .content .board-page .job-card footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:10px;font-size:14px}
+.shell .content .board-page .job-card footer>span:first-child{flex:1 1 100%;white-space:normal}
+.shell .content .board-page .job-card footer>.action-group{margin-left:auto}
+.shell .content .board-page .board-empty{font-size:14px;padding:28px 10px;border:1px dashed #d7dce3;border-radius:8px}
+
+/* Study: containers with plan rows instead of repeated nested card borders. */
+.shell .content .study-page .study-layout{grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:24px;align-items:start}
+.shell .content .study-page .study-direction-group{padding:0;overflow:hidden}
+.shell .content .study-page .study-direction-header{padding:20px 22px;border:0;background:transparent;gap:12px}
+.shell .content .study-page .study-direction-title{font-size:18px;font-weight:600;line-height:22px}
+.shell .content .study-page .study-direction-meta{font-size:14px;color:var(--ui-muted);margin-top:2px}
+.shell .content .study-page .study-direction-toggle{gap:8px}
+.shell .content .study-page .study-chevron{width:13px;font-size:22px}
+.shell .content .study-page .study-add-plan{font-size:14px;white-space:nowrap}
+.shell .content .study-page .study-plan-stack{padding:0 22px;margin:0;gap:0;min-height:0;border-top:1px solid var(--divider)}
+.shell .content .study-page .study-plan-stack.is-collapsed{display:none}
+.shell .content .study-page.is-dragging-plan .study-plan-stack.is-collapsed{display:flex;min-height:54px;padding:10px 22px;border:1px dashed var(--border-strong);background:var(--surface-3)}
+.shell .content .study-page .study-plan-card{border:0;border-bottom:1px solid var(--divider);border-radius:0;padding:17px 0;min-height:0;box-shadow:none;gap:12px;background:var(--surface)}
+.shell .content .study-page .study-plan-card:last-child{border-bottom:0}
+.shell .content .study-page .study-plan-card:hover{background:var(--surface)}
+.shell .content .study-page .study-plan-title-row{gap:12px;justify-content:space-between}
+.shell .content .study-page .study-plan-title{font-size:16px;line-height:22px;white-space:normal;overflow-wrap:anywhere}
+.shell .content .study-page .study-status{border:0;font-size:14px;border-radius:5px;padding:0 7px;line-height:20px;white-space:nowrap}
+.shell .content .study-page .study-status.status-progress{color:var(--ui-blue);background:var(--accent-soft)}
+.shell .content .study-page .study-status.status-done{color:var(--ui-green);background:var(--success-soft)}
+.shell .content .study-page .study-plan-resource-row{margin-top:6px;font-size:14px;line-height:19px;color:var(--ui-muted);min-width:0;display:block}
+.shell .content .study-page .study-resource-link{font-size:14px;line-height:19px;color:var(--ui-muted);text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.shell .content .study-page .study-resource-link:hover{text-decoration:underline;color:var(--text-secondary)}
+.shell .content .study-page .study-overview{padding:22px;position:static}
+.shell .content .study-page .study-overview h2{margin:0}
+.shell .content .study-page .study-overview-ring{width:138px;height:138px;margin:24px auto;border-radius:50%;position:relative;display:grid;place-items:center;background:conic-gradient(var(--ui-progress) var(--study-progress),#e1e5eb 0)}
+.shell .content .study-page .study-overview-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surface)}
+.shell .content .study-page .study-overview-ring>div{position:relative;text-align:center}
+.shell .content .study-page .study-overview-ring strong{display:block;font-size:32px;line-height:36px;font-weight:600}
+.shell .content .study-page .study-overview-ring span{display:block;font-size:14px;color:var(--ui-muted);margin-top:5px}
+.shell .content .study-page .study-overview-stats{display:flex;justify-content:space-around;padding:0 0 20px;border-bottom:1px solid var(--divider);margin:0;text-align:center;gap:8px}
+.shell .content .study-page .study-overview-stats strong{font-size:22px;font-weight:600}
+.shell .content .study-page .study-overview-stats span{font-size:14px;color:var(--ui-muted)}
+.shell .content .study-page .study-progress-explanation{font-size:14px;color:var(--ui-muted);margin:16px 0;line-height:19px}
+.shell .content .study-page .study-current{background:var(--surface);border-radius:8px;padding:14px;border:1px solid var(--divider);margin:0}
+.shell .content .study-page .study-current span{font-size:14px;color:var(--ui-muted)}
+.shell .content .study-page .study-current b{font-size:16px;font-weight:500}
+
+/* Supplements keep real ingredient calculations and persisted expansion preferences. */
+.shell .content .supplements-page .content-grid{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:24px}
+.shell .content .supplements-page .panel{padding:0;overflow:hidden}
+.shell .content .supplements-page .panel-heading{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 16px;padding:20px 22px;margin:0}
+.shell .content .supplements-page .panel-heading>div{flex:1 1 240px;min-width:0}
+.shell .content .supplements-page .panel-heading h2{font-size:20px;line-height:26px;word-break:keep-all}
+.shell .content .supplements-page .panel-heading p{font-size:16px;line-height:19px;margin:4px 0 0;color:var(--ui-muted)}
+.shell .content .supplements-page .sort-hint{font-size:14px;line-height:20px;color:var(--ui-muted)}
+.shell .content .supplements-page .nutrient-panel .sort-hint{flex-basis:100%}
+.shell .content .supplements-page .supplement-list{gap:0}
+.shell .content .supplements-page .supplement-item{padding:18px 22px;border-top:1px solid var(--divider);border-radius:0}
+.shell .content .supplements-page .supplement-item:first-child{border-top:1px solid var(--divider)}
+.shell .content .supplements-page .supplement-item:hover{border-radius:0;background:var(--surface)}
+.shell .content .supplements-page .supplement-main-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(120px,.85fr) auto;align-items:center;gap:10px 20px}
+.shell .content .supplements-page .supplement-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;grid-column:1;grid-row:1}
+.shell .content .supplements-page .supplement-copy{min-width:0}
+.shell .content .supplements-page .supplement-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.shell .content .supplements-page .supplement-title-row h3{font-size:15.5px;line-height:22px;white-space:normal;overflow-wrap:anywhere}
+.shell .content .supplements-page .supplement-description{font-size:13px;line-height:18px;color:var(--ui-muted);margin:4px 0 0}
+.shell .content .supplements-page .supplement-item-actions{opacity:1;margin:2px 0 0;gap:2px;justify-content:flex-start}
+.shell .content .supplements-page .supplement-item-actions .el-button{height:24px;width:24px;padding:0;color:var(--ui-muted)}
+.shell .content .supplements-page .supplement-dose-row{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;min-height:0}
+.shell .content .supplements-page .dose-label{font-size:12px;color:var(--ui-muted)}
+.shell .content .supplements-page .supplement-dose-row strong{font-size:15px;font-weight:600;color:#14171f;white-space:nowrap}
+.shell .content .supplements-page .dose-remark{font-size:12px;color:var(--ui-muted);max-width:180px}
+.shell .content .supplements-page .ingredients-toggle{grid-column:3;grid-row:1;display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;width:auto;min-height:0;margin:0;padding:4px 0}
+.shell .content .supplements-page .ingredients-toggle:hover{background:transparent}
+.shell .content .supplements-page .ingredients-toggle-label{font-size:12.5px;line-height:20px;font-weight:400;color:var(--ui-muted);white-space:nowrap}
+.shell .content .supplements-page .ingredients-toggle-action{font-size:12.5px;padding:4px 10px 4px 11px}
+@media (max-width: 760px){.shell .content .supplements-page .supplement-main-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.shell .content .supplements-page .supplement-dose-row{align-items:flex-end;text-align:right}.shell .content .supplements-page .ingredients-toggle{grid-column:1/-1;grid-row:2;width:100%;justify-content:space-between;padding-top:8px;border-top:1px solid #eef0f2}}
+.shell .content .supplements-page .ingredient-expand-panel{padding:10px 0 0}
+.shell .content .supplements-page :is(.ingredient-table-head,.ingredient-table-row){grid-template-columns:minmax(0,1fr) minmax(80px,.8fr) minmax(80px,.8fr);gap:10px;padding:10px 0;font-size:14px;min-width:0}
+.shell .content .supplements-page .ingredient-table-row strong{font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.shell .content .supplements-page :is(.ingredient-table-head,.ingredient-table-row)>:not(:first-child){text-align:right}
+.shell .content .supplements-page .nutrient-list{padding:0 22px 16px}
+.shell .content .supplements-page .nutrient-row{padding:14px 0;gap:12px}
+.shell .content .supplements-page .nutrient-row strong{font-size:16px;font-weight:500}
+.shell .content .supplements-page .nutrient-row span{font-size:14px;line-height:18px;color:var(--ui-muted);margin-top:4px}
+.shell .content .supplements-page .nutrient-row b{font-size:16px;font-weight:550;font-variant-numeric:tabular-nums}
+.shell .content .supplements-page :is(.empty-state,.empty-nutrients){padding:35px 22px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+
+/* Notes: keep the proven editor, simplify its chrome and align the page header. */
+.shell .content .notes-page .page-head{align-items:center}
+.shell .content .notes-page .workspace{height:calc(100dvh - 234px);min-height:610px;grid-template-columns:296px minmax(0,1fr)}
+.shell .content .notes-page .workspace .note-list-panel{background:var(--surface)}
+.shell .content .notes-page .workspace .note-card{border-radius:8px}
+.shell .content .notes-page .workspace .note-card-title{font-size:16px;line-height:22px}
+.shell .content .notes-page .workspace .note-card-excerpt{font-size:16px;line-height:20px;color:var(--text-secondary)}
+.shell .content .notes-page .workspace .note-card-meta{font-size:14px;color:var(--ui-muted)}
+.shell .content .notes-page .workspace .editor-paper{padding:38px 40px}
+.shell .content .notes-page .workspace .paper-overline{margin-bottom:18px;font-size:14px;color:var(--ui-muted)}
+.shell .content .notes-page .workspace .note-meta{font-size:14px;color:var(--ui-muted)}
+.shell .content .notes-page .workspace .note-title{font-size:30px;line-height:38px}
+.shell .content .notes-page .workspace .editor-toolbar{height:54px;min-height:54px}
+.shell .content .notes-page .workspace .list-bottom{font-size:14px}
+.shell .content .notes-page.focus-mode{position:fixed;inset:20px;padding:0;z-index:70;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.shell .content .notes-page.focus-mode .workspace{height:100%;min-height:0;display:block;border:0}
+.shell .content .notes-page.focus-mode .note-list-panel{display:none}
+.shell .content .notes-page.focus-mode .editor-panel{height:100%;display:flex}
+.shell .content .notes-page.focus-mode .editor-paper{max-width:900px;margin:0 auto;width:100%}
+
+/* Interviews retain all round, question and review details. */
+.shell .content .interviews-page .shell-head{padding:20px 22px}
+.shell .content .interviews-page .shell-head p{font-size:16px;line-height:19px;color:var(--ui-muted);margin:4px 0 0}
+.shell .content .interviews-page .page-empty{min-height:280px;padding:38px 22px;gap:10px}
+.shell .content .interviews-page .page-empty strong{font-size:18px;color:var(--text);font-weight:600}
+.shell .content .interviews-page .page-empty>span{font-size:16px;color:var(--ui-muted);line-height:20px;text-align:center}
+.shell .content .interviews-page .page-empty .secondary-btn{border:0;background:transparent;color:var(--text-secondary);font-size:16px;margin-top:6px}
+.shell .content .interviews-page .job-title-wrap h3{font-size:16px}
+.shell .content .interviews-page .job-title-wrap p{font-size:16px}
+.shell .content .interviews-page .job-block{padding:20px 22px}
+
+@media(max-width:1200px){
+ .shell .sidebar{width:232px}.shell .main{margin-left:232px}.shell .content{padding:28px 24px 32px}.shell .topbar{padding:0 24px}
+ .shell .content .workspace-page :is(.dashboard-primary-grid,.study-layout){grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:18px}
+ .shell .content .supplements-page .content-grid{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:18px}
+ .shell .content .board-page .board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shell .content .notes-page .workspace{grid-template-columns:252px minmax(0,1fr)}
+ .shell .content .notes-page .workspace .editor-paper{padding:30px}
+}
+@media(max-width:980px){
+ .shell .content .workspace-page :is(.dashboard-primary-grid,.study-layout,.content-grid){grid-template-columns:minmax(0,1fr);gap:18px}
+ .shell .content .notes-page .workspace{grid-template-columns:228px minmax(0,1fr)}
+ .shell .content .workspace-page .stat-card small{display:none}
+ .shell .content .workspace-page .stat-card{padding:18px}
+ .shell .content .workspace-page .stat-card strong{margin-bottom:0}
+ .shell .content .notes-page .workspace .editor-paper{padding:30px 24px}
+ .shell .content .study-page .study-overview-ring{width:120px;height:120px;margin:18px auto}
+}
+@media(max-width:900px){
+ .shell .content .notes-page .workspace{display:block;height:calc(100dvh - 220px);min-height:520px}
+ .shell .content .notes-page .note-list-panel{height:100%;border-right:0}
+ .shell .content .notes-page .editor-panel{height:100%}
+ .shell .content .notes-page .workspace:not(.mobile-edit) .editor-panel{display:none}
+ .shell .content .notes-page .workspace.mobile-edit .note-list-panel{display:none}
+ .shell .content .notes-page .workspace.mobile-edit .editor-panel{display:flex}
+}
+@media(max-width:760px){
+ .shell .sidebar{width:232px}.shell .main{margin-left:0}.shell .topbar{height:58px;min-height:58px;padding:0 18px}
+ .shell .content{padding:24px 18px 30px}
+ .shell .content .workspace-page :is(.page-head,.page-header,.interviews-head){min-height:62px;gap:12px;margin-bottom:22px;align-items:center}
+ .shell .content .workspace-page :is(.page-head,.page-header,.interviews-head) h1{font-size:28px;line-height:36px}
+ .shell .content .workspace-page :is(.page-head,.page-header,.interviews-head) p{font-size:16px;line-height:19px;max-width:250px}
+ .shell .content .workspace-page .page-head-actions{padding:0;gap:7px}
+ .shell .content .workspace-page :is(.page-head,.page-header,.interviews-head) :is(.btn,.el-button,.primary-btn){font-size:16px;padding:0 11px;flex:none}
+ .shell .content .jobs-list-page .page-head{flex-wrap:wrap;align-items:flex-start}
+ .shell .content .jobs-list-page .page-head>div:first-child{flex-basis:100%}
+ .shell .content .workspace-page :is(.stat-grid,.stats-grid){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}
+ .shell .content .dashboard-page .dashboard-top-level-grid .dashboard-top-level-contents{margin-bottom:0}
+ .shell .content .workspace-page .stat-card{padding:14px 12px;border-radius:10px}
+ .shell .content .workspace-page .stat-card>:is(span,.stat-label){font-size:14px}
+ .shell .content .workspace-page .stat-card>strong{font-size:26px;line-height:32px;margin:10px 0 0}
+ .shell .content .workspace-page .stat-card small{display:none}
+ .shell .content .workspace-page .card{padding:18px}
+ .shell .content .dashboard-page .dashboard-top-level-grid{gap:20px}
+ .shell .content .dashboard-page :is(.dashboard-left-column,.dashboard-right-column){gap:18px}
+ .shell .content .dashboard-page .section-heading{flex-wrap:wrap;row-gap:6px}
+ .shell .content .dashboard-page .todo-heading-actions{gap:8px}
+ .shell .content .dashboard-page .todo-upcoming-row{grid-template-columns:62px minmax(0,1fr) auto;gap:8px}
+ .shell .content .dashboard-page .todo-upcoming-time{min-width:62px;width:62px}
+ .shell .content .dashboard-page .todo-actions{flex-direction:column}
+ .shell .content .jobs-list-page .jobs-view-toolbar{flex-wrap:wrap;gap:12px}
+ .shell .content .jobs-list-page .jobs-view-toolbar .toolbar-actions{width:100%;flex-wrap:nowrap}
+ .shell .content .jobs-list-page .compact-input{flex:1;min-width:0;width:auto}
+ .shell .content .jobs-list-page .table-card{padding:0}
+ .shell .content .jobs-list-page .table-toolbar{padding:18px}
+ .shell .content .board-page .board-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .shell .content .board-page .board-column{padding:10px;min-height:160px}
+ .shell .content .board-page .job-card{padding:12px 10px}
+ .shell .content .board-page .job-card h3{font-size:16px}
+ .shell .content .board-page .job-type{font-size:14px}
+ .shell .content .board-page .job-card footer{font-size:14px}
+ .shell .content .study-page .study-direction-header{padding:18px;gap:8px}
+ .shell .content .study-page .study-direction-title{font-size:16px}
+ .shell .content .study-page .study-direction-meta{font-size:14px;white-space:normal}
+ .shell .content .study-page .study-plan-stack{padding:0 18px}
+ .shell .content .study-page .study-plan-title-row{align-items:flex-start;gap:8px}
+ .shell .content .study-page .study-overview{padding:18px}
+ .shell .content .supplements-page .panel{padding:0}
+ .shell .content .supplements-page .panel-heading{padding:18px;flex-direction:column;align-items:flex-start}
+ .shell .content .supplements-page .panel-heading>div{flex:auto}
+ .shell .content .supplements-page .supplement-item{padding:18px}
+ .shell .content .supplements-page .supplement-title-row h3{font-size:16px}
+ .shell .content .supplements-page .supplement-dose-row strong{font-size:14px}
+ .shell .content .supplements-page .nutrient-list{padding:0 18px 16px}
+ .shell .content .supplements-page .ingredient-table-head,.shell .content .supplements-page .ingredient-table-row{grid-template-columns:minmax(0,1fr) 75px 75px;font-size:14px;gap:6px}
+ .shell .content .notes-page .workspace .editor-paper{padding:28px 22px}
+ .shell .content .notes-page .workspace .note-title{font-size:28px;line-height:38px}
+ .shell .content .notes-page .workspace .page-caption{display:block}
+ .shell .content .interviews-page .interviews-head .primary-btn{align-self:auto}
+ .shell .content .interviews-page .shell-head{padding:18px;align-items:flex-start}
+ .shell .content .interviews-page .job-block{padding:18px}
+}
+
+@media(max-width:900px){
+.shell .content .notes-page .workspace.is-empty{display:flex;flex-direction:column}
+.shell .content .notes-page .workspace.is-empty .note-list-panel{flex:none;max-height:210px}
+.shell .content .notes-page .workspace.is-empty .editor-panel{display:flex;flex:1}
+}
+
+/* White surfaces; subtle fills are reserved for interaction and semantic state. */
+.shell .content .workspace-page .action-button:hover{background:var(--hover)}
+.shell .content .workspace-page .action-button--delete:hover{background:var(--danger-soft)}
+.shell .content .workspace-page .el-button:not(.el-button--primary):not(.is-disabled):hover,
+.shell .content .notes-page .btn:not(.primary):not(:disabled):hover,
+.shell .content .notes-page .icon-btn:not(:disabled):not(.is-on):hover,
+.shell .content .notes-page .note-card:not(.selected):hover,
+.shell .content .workspace-page .view-switch button:not([aria-pressed=true]):hover{background:var(--hover)}
+.shell .content .notes-page .tabs{background:var(--surface);border:1px solid var(--border)}
+.shell .content .notes-page .tabs button[aria-selected=true]{background:var(--ui-selected-bg);color:var(--ui-selected-ink);box-shadow:none}
+.shell .content .notes-page .note-card.selected:hover{background:var(--selected)}
+.shell .content .workspace-page .el-table th.el-table__cell{background:var(--surface)}
+
+/* Approved preview palette, 2026-11-04. Color-only refinements keep component geometry intact. */
+::selection { background:#d5d5d8; color:var(--ui-selected-ink); }
+.shell .nav-item.active { background:var(--ui-selected-bg); color:var(--ui-selected-ink); }
+.shell .nav-item.active .el-icon { color:var(--ui-selected-ink); }
+.shell .nav-item.active:hover { background:var(--ui-selected-hover); color:var(--ui-selected-ink); }
+.shell .nav-item:not(.active):hover { background:var(--ui-control-hover); color:#34363a; }
+.shell .content .workspace-page .view-switch button[aria-pressed=true]:hover,
+.shell .content .notes-page .tabs button[aria-selected=true]:hover { background:var(--ui-selected-hover); color:var(--ui-selected-ink); }
+.shell .content .notes-page .workspace .note-card.selected { background:#ebebed; border-color:#d0d0d4; }
+.shell .content .notes-page .workspace .note-card.selected .note-card-title > :first-child { color:var(--ui-selected-ink); }
+.shell .content .notes-page .workspace .note-card.selected .note-card-excerpt { color:#596370; }
+.shell .content .notes-page .workspace .note-card.selected .note-card-meta { color:#6b7280; }
+.shell .content .notes-page .tabs button:not([aria-selected=true]):hover,
+.shell .content .notes-page .note-card:not(.selected):hover,
+.shell .content .workspace-page .el-button.is-text:not(.is-disabled):hover { background:var(--ui-control-hover); color:#34363a; }
+.shell .content .notes-page .search-field:focus-within { border-color:var(--ui-focus); }
+.shell .content .workspace-page :is(button,a,summary,input,select,textarea):focus-visible { outline-color:var(--ui-focus); }
+.el-select-dropdown__item.is-selected { background:var(--ui-selected-bg); color:var(--ui-selected-ink); }
+
+/* Small metadata and labels retain hierarchy without the washed-out gray. */
+.shell .content .workspace-page .stat-card small,
+.shell .content .jobs-list-page .job-position-name,
+.shell .content .board-page :is(.job-company,.job-card footer),
+.shell .content .notes-page .workspace :is(.note-card-meta,.note-meta,.paper-overline),
+.shell .content .supplements-page :is(.dose-label,.dose-remark,.ingredient-table-head,.nutrient-row span),
+.shell .content .interviews-page :is(.job-title-wrap p,.round-date em,.question-meta,.answer-note,.detail-empty small) { color:#6b7280; }
+.shell .content .workspace-page .stat-card > :is(span,.stat-label),
+.shell .content .jobs-list-page .el-table th.el-table__cell { color:#596370; }
+.shell .content .interviews-page :is(.review-content,.round-date,.field,.round-format,.round-facts span) { color:#424b57; }
+.shell .content .supplements-page .ingredient-chip { background:#eef1f5; color:#424b57; }
+
+/* Progress and completion use the same blue and green as the approved preview. */
+.shell .content .dashboard-page .current-learning-progress[aria-valuenow="100"] span { background:var(--ui-progress-complete); }
+
+.shell .content .study-page .study-status.status-paused,
+.shell .content .dashboard-page .study-summary-status.is-paused { background:var(--warning-soft); color:var(--warning); }
+.shell .content .dashboard-page .todo-row.is-completed .todo-check { background:var(--ui-progress-complete); border-color:var(--ui-progress-complete); color:#fff; }
+.shell .content .dashboard-page .status-dot.waiting { background:#ac720d; }
+.shell .content .dashboard-page .status-dot.submitted { background:#607995; }
+.shell .content .dashboard-page .status-dot.interviewing { background:#245ea8; }
+.shell .content .dashboard-page .status-dot.hired { background:var(--ui-progress-complete); }
+
+/* Built-in status badges; custom statuses keep their configured dot colors. */
+.shell .content .workspace-page .status-pill[data-status] { background:#f3f4f6; color:#424b57; }
+.shell .content .workspace-page .status-pill:is([data-status="FAVORITE"],[data-status="WAITING"]),
+.shell .content .supplements-page .status-pill.paused,
+.shell .content .interviews-page .answer-state.NEEDS_REVIEW { background:var(--warning-soft); color:var(--warning); border-color:var(--warning-soft); }
+.shell .content .workspace-page .status-pill:is([data-status="APPLIED"],[data-status="WRITTEN_TEST"]) { background:#e1e8f1; color:#354e6e; }
+.shell .content .workspace-page .status-pill:is([data-status="INTERVIEW_1"],[data-status="INTERVIEW_2"],[data-status="FINAL_INTERVIEW"],[data-status="HR_INTERVIEW"]) { background:var(--accent-soft); color:#1f53a0; }
+.shell .content .workspace-page .status-pill[data-status="OFFER"],
+.shell .content .supplements-page .status-pill.active,
+.shell .content .interviews-page .round-facts .done,
+.shell .content .interviews-page .answer-state.ANSWERED { background:var(--success-soft); color:var(--success); border-color:var(--success-soft); }
+.shell .content .workspace-page .status-pill[data-status="REJECTED"] { background:var(--danger-soft); color:var(--danger); }
+
+/* My Notes: reduce editor offset and body spacing. */
+
+.shell .content:has(.notes-page) {
+  padding-top: 18px;
+}
+
+.shell .content .notes-page .page-head {
+  min-height: 56px;
+  margin-bottom: 12px;
+}
+
+.shell .content .notes-page .workspace {
+  height: calc(100dvh - 182px);
+  min-height: 440px;
+}
+
+.shell .content .notes-page .workspace .editor-toolbar {
+  height: 48px;
+  min-height: 48px;
+  padding-block: 6px;
+}
+
+.shell .content .notes-page .workspace .note-mode-bar {
+  min-height: 48px;
+  padding-block: 5px;
+}
+
+.shell .content .notes-page .workspace .editor-paper {
+  padding-top: 18px;
+  padding-bottom: 28px;
+}
+
+.shell .content .notes-page .workspace .paper-overline {
+  margin-bottom: 6px;
+}
+
+.shell .content .notes-page .workspace .note-meta {
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.shell .content .notes-page .workspace .paper-rule {
+  margin: 12px 0 14px;
+}
+
+.shell .content .notes-page .workspace .note-body,
+.shell .content .notes-page .workspace .note-preview {
+  line-height: 1.6;
+}
+
+.shell .content .notes-page .editor-paper .note-markdown :is(p, ul, ol, blockquote, pre, table) {
+  margin: 0 0 .6em;
+}
+
+.shell .content .notes-page .editor-paper .note-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.05em 0 .45em;
+  line-height: 1.4;
+}
+
+.shell .content .notes-page .editor-paper .note-markdown li {
+  margin: .15em 0;
+}
+
+.shell .content .notes-page .editor-paper .note-markdown li > p {
+  margin: .25em 0;
+}
+
+.shell .content .notes-page.focus-mode .workspace {
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .shell .content .notes-page .workspace {
+    height: calc(100dvh - 170px);
+    min-height: 400px;
+  }
+}
+
+@media (max-width: 760px) {
+  .shell .content:has(.notes-page) {
+    padding-top: 18px;
+  }
+  .shell .content .notes-page .page-head {
+    min-height: 52px;
+    margin-bottom: 12px;
+  }
+  .shell .content .notes-page .workspace {
+    height: calc(100dvh - 170px);
+    min-height: 380px;
+  }
+  .shell .content .notes-page .workspace .editor-paper {
+    padding-top: 18px;
+    padding-bottom: 22px;
+  }
+  .shell .content .notes-page .workspace .note-mode-bar {
+    min-height: 46px;
+    padding-block: 3px;
+  }
+}
+
+/* Keep note modes, save state and actions together in one toolbar. */
+.shell .content .notes-page .workspace .editor-toolbar {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+
+.shell .content .notes-page .workspace .editor-toolbar .document-identity {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.shell .content .notes-page .workspace .editor-toolbar .note-mode-bar {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 0;
+  gap: 8px;
+  border-bottom: 0;
+}
+
+.shell .content .notes-page .workspace .editor-toolbar .note-mode-switch {
+  padding: 2px;
+}
+
+.shell .content .notes-page .workspace .editor-toolbar .note-mode-switch button {
+  min-width: 56px;
+  min-height: 28px;
+  padding: 3px 10px;
+}
+
+.shell .content .notes-page .workspace .editor-toolbar .editor-actions {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1300px) {
+  .shell .content .notes-page .workspace .editor-toolbar .note-mode-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .shell .content .notes-page .workspace .editor-toolbar {
+    gap: 8px;
+    padding-inline: 12px;
+    overflow-x: auto;
+  }
+  .shell .content .notes-page .workspace .editor-toolbar .note-mode-switch button {
+    min-width: 46px;
+    padding-inline: 7px;
+  }
+}
+
+@media (max-width: 760px) {
+  .shell .content .notes-page .workspace .editor-toolbar .note-mode-switch button {
+    min-height: 32px;
+  }
+}
+
+/* Tighten page headers after removing descriptive copy. */
+.shell .content:has(> :is(.dashboard-page, .study-page, .supplements-page, .jobs-list-page, .interviews-page)) {
+  padding-top: 26px;
+}
+
+.shell .content :is(.dashboard-page, .study-page, .supplements-page, .jobs-list-page, .interviews-page) > :is(.page-head, .page-header, .interviews-head) {
+  min-height: 56px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 760px) {
+  .shell .content:has(> :is(.dashboard-page, .study-page, .supplements-page, .jobs-list-page, .interviews-page)) {
+    padding-top: 20px;
+  }
+  .shell .content :is(.dashboard-page, .study-page, .supplements-page, .jobs-list-page, .interviews-page) > :is(.page-head, .page-header, .interviews-head) {
+    min-height: 52px;
+    margin-bottom: 16px;
+  }
+}
+
+/* Readable workspace typography. */
+:root {
+  --el-font-size-extra-large: 20px;
+  --el-font-size-large: 18px;
+  --el-font-size-medium: 16px;
+  --el-font-size-base: 16px;
+  --el-font-size-small: 14px;
+  --el-font-size-extra-small: 13px;
+  --el-component-size-large: 44px;
+  --el-component-size: 40px;
+  --el-component-size-small: 36px;
+}
+body { font-size: 16px; }
+.el-form-item__label, .el-input__inner, .el-textarea__inner, .el-select__selected-item { font-size: 16px; }
+.shell .content .workspace-page h2 { line-height: 28px; }
+.shell .content .workspace-page :is(.el-button:not(.is-circle), .primary-btn, .secondary-btn, .btn) { line-height: 22px; }
+.shell .content .workspace-page :is(.status-pill, .study-status, .study-summary-status) { line-height: 22px; }
+.shell .content .dashboard-page .current-learning-heading strong,
+.shell .content .study-page :is(.study-direction-title, .study-plan-title),
+.shell .content .jobs-list-page .job-company-name,
+.shell .content .board-page .job-card h3,
+.shell .content .supplements-page .supplement-title-row h3,
+.shell .content .interviews-page .job-title-wrap h3 {
+  font-size: 18px;
+  line-height: 26px;
+}
+.shell .content .dashboard-page :is(.current-learning-plan, .todo-copy strong, .pipeline-row) { line-height: 24px; }
+.shell .content .dashboard-page :is(.todo-copy small, .todo-section-heading span, .todo-upcoming-time, .todo-upcoming-time small) { line-height: 20px; }
+.shell .content .dashboard-page .todo-upcoming-row { grid-template-columns: 76px minmax(0, 1fr) auto; }
+.shell .content .dashboard-page .todo-upcoming-time { width: 76px; min-width: 76px; }
+.shell .content .study-page :is(.study-direction-meta, .study-resource-link, .study-plan-resource-row, .study-progress-explanation) { line-height: 22px; }
+.shell .content .jobs-list-page .el-table { font-size: 16px; }
+.shell .content .jobs-list-page .el-table .cell { line-height: 24px; }
+.shell .content .jobs-list-page .el-table td.el-table__cell { padding-block: 14px; }
+.shell .content .jobs-list-page .job-position-name { line-height: 22px; }
+.shell .content .workspace-page .el-pagination { font-size: 14px; }
+.shell .content .supplements-page :is(.supplement-description, .nutrient-row span, .dose-label, .dose-remark, .ingredients-toggle-label) { line-height: 22px; }
+.shell .content .supplements-page :is(.ingredient-table-head, .ingredient-table-row) { font-size: 14px; line-height: 22px; }
+.shell .content .supplements-page .ingredient-table-row strong { font-size: 14px; }
+.shell .content .interviews-page :is(.round-summary, .question-copy, .review-content, .detail-empty) { font-size: 16px; line-height: 1.6; }
+.shell .content .interviews-page :is(.round-date, .round-facts, .round-format, .question-meta, .answer-note, .field-hint, .text-btn) { font-size: 14px; }
+.shell .content .interviews-page .modal-head h3 { font-size: 20px; }
+.shell .content .interviews-page .field > span { font-size: 16px; }
+.shell .content .interviews-page .field :is(input, select, textarea) { font-size: 16px; min-height: 40px; }
+.shell .content .notes-page .workspace .note-card-title > span:first-child { font-size: 18px; line-height: 26px; }
+.shell .content .notes-page .workspace .note-card-excerpt { font-size: 16px; line-height: 24px; }
+.shell .content .notes-page .workspace :is(.paper-overline, .note-meta) { font-size: 14px; }
+.shell .content .notes-page .workspace :is(.note-title, .note-preview-title) { font-size: 32px; line-height: 40px; }
+.shell .content .notes-page .workspace :is(.note-body, .note-preview) { line-height: 1.7; }
+.shell .content .notes-page .workspace .editor-toolbar :is(.document-identity, .note-mode-hint, .toolbar-save-state, .note-mode-switch button) { font-size: 14px; line-height: 20px; }
+.shell .content .notes-page .workspace .icon-btn { width: 32px; height: 32px; }
+.shell .content .notes-page .workspace .icon-btn :is(.el-icon, svg) { font-size: 18px; width: 18px; height: 18px; }
+.shell .content .notes-page .workspace .type-trigger { font-size: 18px; }
+.shell .content .notes-page .workspace .editor-footer { padding-block: 8px; font-size: 14px; }
+.appearance-panel h3 { font-size: 16px; }
+@media (max-width: 760px) {
+  .shell .content .dashboard-page .todo-upcoming-row { grid-template-columns: 70px minmax(0, 1fr) auto; }
+  .shell .content .dashboard-page .todo-upcoming-time { width: 70px; min-width: 70px; }
+  .shell .content .workspace-page .stat-card > strong { font-size: 28px; }
+  .shell .content .notes-page .workspace .editor-toolbar { gap: 6px; padding-inline: 10px; }
+}
+
+.shell .brand small { font-size: 14px; }
+.shell .content .study-page .study-current small { font-size: 14px; line-height: 22px; }
+@media (max-width: 760px) {
+  .shell .content .notes-page .workspace .editor-toolbar { padding-block: 4px; overflow-y: hidden; }
+}
+
+/* Keep interview details and teleported supplement forms on the same scale. */
+.shell .content .interviews-page .round-main strong,
+.shell .content .interviews-page .detail-head h4 {
+  font-size: 18px;
+  line-height: 26px;
+}
+.shell .content .interviews-page .question-copy > p { font-size: 16px; line-height: 1.6; }
+.shell .content .interviews-page :is(.panel-kicker, .answer-state, .round-facts span, .detail-head h4 span, .review-content b, .score-line small, .small-btn, .field-manage, .field-add, .option-manager-head, .option-manager-empty, .option-delete, .form-error) { font-size: 14px; }
+.shell .content .supplements-page :is(.ingredient-preview, .ingredients-toggle-label b) { font-size: 14px; line-height: 22px; }
+.el-dialog .el-dialog__body .field label,
+.el-dialog .el-dialog__body .ingredient-section > .section-heading label { font-size: 16px; }
+.el-dialog .el-dialog__body :is(.dialog-subtitle, .ingredient-tip, .iu-conversion-panel strong, .iu-conversion-panel span, .iu-conversion-panel small) { font-size: 14px; line-height: 22px; }
+
+/* Keep the embedded jobs board readable and independent of list-page styles. */
+.shell .content .jobs-list-page .board-page-embedded {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.shell .content .jobs-list-page .board-page-embedded .embedded-board-heading {
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0 0 16px;
+}
+.shell .content .jobs-list-page .board-page-embedded .embedded-board-heading > div { flex: 1; min-width: 0; }
+.shell .content .jobs-list-page .board-page-embedded .embedded-board-heading h2 { font-size: 20px; line-height: 28px; }
+.shell .content .jobs-list-page .board-page-embedded .embedded-board-heading p { font-size: 14px; line-height: 22px; margin-top: 4px; }
+.shell .content .jobs-list-page .board-page-embedded .embedded-board-heading > .el-button { flex: none; }
+.shell .content .jobs-list-page .board-page-embedded .board-grid {
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: stretch;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.shell .content .jobs-list-page .board-page-embedded .board-grid:focus-visible { outline: 2px solid var(--border-strong); outline-offset: 3px; }
+.shell .content .jobs-list-page .board-page-embedded .board-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 360px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-3, #f5f6f8);
+}
+.shell .content .jobs-list-page .board-page-embedded .board-column > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 12px;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--divider);
+}
+.shell .content .jobs-list-page .board-page-embedded .board-column > header span { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; line-height: 24px; }
+.shell .content .jobs-list-page .board-page-embedded .board-column > header b { min-width: 26px; padding: 1px 8px; border: 0; border-radius: 12px; background: var(--ui-selected-bg, #e8e9eb); font-size: 14px; line-height: 22px; text-align: center; }
+.shell .content .jobs-list-page .board-page-embedded .board-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+  min-height: 280px;
+  padding-top: 14px;
+}
+.shell .content .jobs-list-page .board-page-embedded .job-card {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+  cursor: grab;
+}
+.shell .content .jobs-list-page .board-page-embedded .job-card:hover { border-color: var(--border-strong); }
+.shell .content .jobs-list-page .board-page-embedded .job-card:active { cursor: grabbing; }
+.shell .content .jobs-list-page .board-page-embedded .job-card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.shell .content .jobs-list-page .board-page-embedded .job-card-head > div { min-width: 0; }
+.shell .content .jobs-list-page .board-page-embedded .job-company { display: block; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ui-muted); overflow-wrap: anywhere; }
+.shell .content .jobs-list-page .board-page-embedded .job-card h3 { margin: 4px 0 0; font-size: 18px; line-height: 26px; overflow-wrap: anywhere; }
+.shell .content .jobs-list-page .board-page-embedded .job-type { max-width: 104px; padding: 2px 6px; border: 1px solid var(--divider); border-radius: 5px; background: var(--surface-3); font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell .content .jobs-list-page .board-page-embedded .job-status-line { justify-content: flex-start; align-items: center; gap: 8px; min-width: 0; margin-top: 12px; font-size: 14px; line-height: 22px; }
+.shell .content .jobs-list-page .board-page-embedded .job-location { flex: 1 1 auto; min-width: 0; color: var(--ui-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell .content .jobs-list-page .board-page-embedded .job-card-links { flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 14px; line-height: 20px; }
+.shell .content .jobs-list-page .board-page-embedded .job-card-links:empty { display: none; }
+.shell .content .jobs-list-page .board-page-embedded .job-card footer { flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; min-height: 32px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--divider); font-size: 14px; line-height: 20px; }
+.shell .content .jobs-list-page .board-page-embedded .job-card footer > .job-follow-up { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell .content .jobs-list-page .board-page-embedded .job-card footer > .action-group { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; margin-left: auto; }
+.shell .content .jobs-list-page .board-page-embedded .job-card .action-button--icon { width: 32px; height: 32px; min-height: 32px; padding: 0; }
+.shell .content .jobs-list-page .board-page-embedded .board-empty { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 132px; padding: 24px 12px; border: 0; background: transparent; font-size: 14px; line-height: 22px; text-align: center; }
+@media (max-width: 760px) {
+  .shell .content .jobs-list-page .board-page-embedded .embedded-board-heading { gap: 12px; }
+  .shell .content .jobs-list-page .board-page-embedded .board-grid { grid-template-columns: minmax(0, 1fr); overflow-x: visible; gap: 16px; padding-bottom: 0; }
+  .shell .content .jobs-list-page .board-page-embedded .board-column { min-height: 180px; padding: 12px; }
+  .shell .content .jobs-list-page .board-page-embedded .board-list { min-height: 110px; }
+  .shell .content .jobs-list-page .board-page-embedded .board-empty { min-height: 110px; }
+}
+
+/* My Notes: minimal list and centered writing canvas. */
+.shell .content .notes-page { --list:var(--surface); --paper:var(--surface); --line:var(--divider); --selected:var(--ui-selected-bg); --selected-border:transparent; --accent:var(--ui-selected-ink); }
+.shell .content .notes-page .page-head { align-items:center; min-height:44px; margin-bottom:12px; }
+.shell .content .notes-page .new-note { gap:7px; min-height:38px; padding:8px 13px; border-radius:8px; }
+.shell .content .notes-page .workspace { grid-template-columns:300px minmax(0,1fr); height:calc(100dvh - 170px); min-height:420px; border:1px solid var(--line); border-radius:10px; background:var(--paper); box-shadow:none; }
+.shell .content .notes-page .workspace .note-list-panel { background:var(--list); border-right:1px solid var(--line); }
+.shell .content .notes-page .workspace .list-top { padding:17px 20px 13px; }
+.shell .content .notes-page .workspace .list-top .icon-btn { color:var(--text-muted); }
+.shell .content .notes-page .workspace .list-title { gap:8px; }
+.shell .content .notes-page .workspace .list-title h2 { font-size:16px; line-height:24px; font-weight:600; }
+.shell .content .notes-page .workspace .total-count { font-size:12px; line-height:20px; min-width:20px; background:var(--ui-selected-bg); border-radius:5px; color:var(--text-muted); }
+.shell .content .notes-page .workspace .search-field { min-height:40px; margin:0 18px 12px; padding:0 11px; gap:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); box-shadow:none; }
+.shell .content .notes-page .workspace .search-field input { font-size:14px; line-height:22px; padding:8px 0; }
+.shell .content .notes-page .workspace .search-field .el-icon { font-size:16px; }
+.shell .content .notes-page .workspace .search-field kbd { font-size:12px; line-height:16px; color:var(--text-muted); }
+.shell .content .notes-page .workspace .tabs { margin:0; padding:10px 14px 12px; gap:10px; background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; }
+.shell .content .notes-page .workspace .tabs button { min-height:40px; padding:9px 12px; font-size:14px; line-height:22px; border-radius:8px; background:transparent; box-shadow:none; color:var(--text-secondary); }
+.shell .content .notes-page .workspace .tabs button[aria-selected='true'] { background:var(--ui-selected-bg); color:var(--ui-selected-ink); font-weight:600; box-shadow:none; }
+.shell .content .notes-page .workspace .note-list { padding:8px 10px 16px; scrollbar-gutter:auto; }
+.shell .content .notes-page .workspace .group-label { padding:0 12px; margin:12px 0 7px; font-size:12px; line-height:20px; font-weight:400; letter-spacing:0; color:var(--text-muted); }
+.shell .content .notes-page .workspace .group-label:not(:first-child) { margin-top:18px; }
+.shell .content .notes-page .workspace .note-card { position:relative; padding:12px 13px; margin:0 0 4px; border:0; border-radius:7px; min-height:84px; box-shadow:none; background:transparent; }
+.shell .content .notes-page .workspace .note-card:hover { background:color-mix(in srgb, var(--ui-selected-bg) 45%, var(--surface)); }
+.shell .content .notes-page .workspace .note-card.selected { background:var(--selected); border:0; }
+.shell .content .notes-page .workspace .note-card.selected::before { content:''; position:absolute; left:0; top:13px; bottom:13px; width:2px; border-radius:2px; background:var(--ui-selected-ink); }
+.shell .content .notes-page .workspace .note-card-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:5px; }
+.shell .content .notes-page .workspace .note-card-title { flex:1; display:flex; min-width:0; gap:5px; align-items:center; margin:0; line-height:24px; }
+.shell .content .notes-page .workspace .note-card-title > span:first-child { font-size:16px; line-height:24px; font-weight:600; color:var(--text); }
+.shell .content .notes-page .workspace .note-card-time { flex:none; font-size:12px; line-height:20px; color:var(--text-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.shell .content .notes-page .workspace .note-card-excerpt { font-size:14px; line-height:22px; min-height:22px; -webkit-line-clamp:2; color:var(--text-secondary); }
+.shell .content .notes-page .workspace .note-card.selected .note-card-excerpt { color:var(--text-secondary); }
+.shell .content .notes-page .workspace .pin-indicator { font-size:12px; }
+.shell .content .notes-page .workspace .list-bottom { min-height:38px; padding:9px 18px; border-top:1px solid var(--line); font-size:12px; line-height:20px; color:var(--text-muted); }
+.shell .content .notes-page .workspace .editor-panel { background:var(--paper); }
+.shell .content .notes-page .workspace .editor-toolbar { min-height:54px; padding:8px 20px; gap:12px; flex-wrap:nowrap; border-bottom:1px solid var(--line); overflow:visible; }
+.shell .content .notes-page .workspace .document-identity { flex:1 1 0; min-width:0; gap:8px; font-size:14px; line-height:22px; color:#8b8c94; }
+.shell .content .notes-page .workspace .document-identity > .document-path { display:inline-flex; gap:10px; flex:none; overflow:visible; }
+.shell .content .notes-page .workspace .document-identity > .document-name { max-width:180px; min-width:0; color:#55565e; }
+.shell .content .notes-page .workspace .editor-toolbar .note-mode-bar { flex:0 0 auto; min-height:0; padding:0; border:0; gap:0; }
+.shell .content .notes-page .workspace .editor-toolbar .note-mode-switch { display:flex; gap:2px; padding:3px; background:#f2f2f4; border-radius:8px; }
+.shell .content .notes-page .workspace .editor-toolbar .note-mode-switch button { min-width:52px; min-height:30px; padding:4px 10px; font-size:14px; line-height:22px; border-radius:6px; color:#898a92; background:transparent; box-shadow:none; }
+.shell .content .notes-page .workspace .editor-toolbar .note-mode-switch button[aria-pressed='true'] { background:#fff; color:#28292f; font-weight:600; box-shadow:0 1px 2px #17191c08; }
+.shell .content .notes-page .workspace .editor-actions { gap:4px; flex:none; }
+.shell .content .notes-page .workspace .icon-btn { width:32px; height:32px; padding:0; border:0; border-radius:6px; background:transparent; color:#82838b; }
+.shell .content .notes-page .workspace .icon-btn .el-icon, .shell .content .notes-page .workspace .icon-btn svg { width:18px; height:18px; font-size:18px; }
+.shell .content .notes-page .workspace .icon-btn:hover, .shell .content .notes-page .workspace .icon-btn[aria-expanded='true'] { background:#f0f0f2; color:#303137; }
+.shell .content .notes-page .workspace .icon-btn.is-on, .shell .content .notes-page .workspace .icon-btn[aria-pressed='true'] { background:#ebebee; color:#34353b; }
+.shell .content .notes-page .workspace .type-trigger { font:500 20px/1 Georgia,serif; }
+.shell .content .notes-page .workspace .toolbar-divider { display:block; height:22px; width:1px; margin:0 7px 0 1px; background:var(--line); }
+.shell .content .notes-page .workspace .editor-scroll { scrollbar-gutter:stable; background:#fff; }
+.shell .content .notes-page .workspace .editor-paper { width:100%; max-width:828px; margin:0; padding:32px 32px 48px; }
+.shell .content .notes-page .workspace .note-title, .shell .content .notes-page .workspace .note-preview-title { margin:0; min-height:45px; padding:0; font-size:34px; font-weight:650; line-height:1.3; letter-spacing:-.7px; color:#25262b; }
+.shell .content .notes-page .workspace .note-title::placeholder { color:#a1a2a9; }
+.shell .content .notes-page .workspace .note-meta { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:9px 0 0; font-size:13px; line-height:22px; color:#96979f; }
+.shell .content .notes-page .workspace .note-meta .el-icon { font-size:15px; }
+.shell .content .notes-page .workspace .meta-dot { color:#b4b4bb; }
+.shell .content .notes-page .workspace .paper-rule { height:1px; margin:16px 0 22px; background:var(--line); }
+.shell .content .notes-page .workspace .note-body, .shell .content .notes-page .workspace .note-preview { font-size:var(--note-body-size); line-height:1.75; letter-spacing:0; min-height:280px; color:#484950; }
+.shell .content .notes-page .workspace .note-body::placeholder { color:#a3a4ab; }
+.shell .content .notes-page .workspace .editor-footer { min-height:38px; padding:8px 20px; gap:12px; border-top:1px solid var(--line); font-size:12px; line-height:20px; color:#96979f; }
+.shell .content .notes-page .workspace .save-indicator { gap:6px; white-space:nowrap; }
+.shell .content .notes-page .workspace .save-indicator.is-saved .el-icon { color:#7c8780; }
+.shell .content .notes-page .workspace .document-stats { display:flex; align-items:center; gap:15px; min-width:0; white-space:nowrap; }
+.shell .content .notes-page .workspace .save-shortcut { margin:0; }
+.shell .content .notes-page.focus-mode { padding:16px; background:#f5f5f7; border-radius:10px; box-shadow:none; }
+.shell .content .notes-page.focus-mode .workspace { grid-template-columns:minmax(0,1fr); height:auto; min-height:0; flex:1; }
+@media (max-width:1200px) and (min-width:901px) {
+  .shell .content .notes-page .workspace { grid-template-columns:264px minmax(0,1fr); }
+  .shell .content .notes-page .workspace .editor-toolbar { padding-inline:12px; gap:8px; }
+  .shell .content .notes-page .workspace .document-identity > .document-path { display:none; }
+  .shell .content .notes-page .workspace .document-identity > .document-name { max-width:100px; }
+  .shell .content .notes-page .workspace .editor-paper { padding-inline:28px; }
+  .shell .content .notes-page .workspace .note-title, .shell .content .notes-page .workspace .note-preview-title { font-size:30px; }
+}
+@media (max-width:1050px) and (min-width:901px) {
+  .shell .content .notes-page .workspace .document-identity { display:none; }
+  .shell .content .notes-page .workspace .editor-toolbar { justify-content:space-between; }
+  .shell .content .notes-page .workspace .editor-actions { gap:2px; }
+  .shell .content .notes-page .workspace .markdown-label { display:none; }
+}
+@media (max-width:900px) {
+  .shell .content .notes-page .workspace { grid-template-columns:minmax(0,1fr); }
+  .shell .content .notes-page .workspace .note-list-panel { border-right:0; }
+  .shell .content .notes-page .workspace .note-card { min-height:80px; }
+  .shell .content .notes-page .workspace .document-identity > .document-path { display:none; }
+  .shell .content .notes-page .workspace .editor-paper { max-width:780px; padding:28px 32px 40px; }
+}
+@media (max-width:760px) {
+  .shell .content .notes-page .workspace { height:calc(100dvh - 170px); min-height:340px; border-radius:8px; }
+  .shell .content .notes-page .workspace .editor-toolbar { min-height:52px; padding:8px 10px; gap:6px; }
+  .shell .content .notes-page .workspace .document-identity { flex:0 0 28px; }
+  .shell .content .notes-page .workspace .document-identity > .document-name { display:none; }
+  .shell .content .notes-page .workspace .back-list { width:28px; margin:0; }
+  .shell .content .notes-page .workspace .editor-actions { gap:1px; }
+  .shell .content .notes-page .workspace .editor-toolbar .note-mode-switch button { min-width:44px; padding-inline:7px; }
+  .shell .content .notes-page .workspace .toolbar-divider { display:none; }
+  .shell .content .notes-page .workspace .editor-paper { padding:24px 22px 36px; }
+  .shell .content .notes-page .workspace .note-title, .shell .content .notes-page .workspace .note-preview-title { font-size:28px; min-height:38px; }
+  .shell .content .notes-page .workspace .note-meta { font-size:12px; gap:5px; margin-top:8px; }
+  .shell .content .notes-page .workspace .paper-rule { margin:14px 0 18px; }
+  .shell .content .notes-page .workspace .editor-footer { padding-inline:14px; }
+  .shell .content .notes-page .workspace .markdown-label { display:none; }
+  .shell .content .notes-page.focus-mode { inset:0; border-radius:0; padding:10px; }
+}
+
+/* === System-Wide Monochrome Graphite UI Unification === */
+:root {
+  --el-color-primary: #14171f !important;
+  --el-color-primary-light-3: #2a2f3a !important;
+  --el-color-primary-light-5: #525a68 !important;
+  --el-color-primary-light-7: #8b93a2 !important;
+  --el-color-primary-light-8: #cbd5e1 !important;
+  --el-color-primary-light-9: #f3f4f6 !important;
+  --el-color-primary-dark-2: #0b0d12 !important;
+  --primary: #14171f;
+  --brand: #14171f;
+  --accent: #14171f;
+  --text-primary: #111318;
+  --text-secondary: #525a68;
+  --text-muted: #8b93a2;
+  --ui-card-radius: 14px;
+  --ui-control-radius: 9px;
+}
+
+/* Global ultra-thin subtle scrollbars */
+html, body, .main, .content, .el-dialog__body, .el-table__body-wrapper, .el-scrollbar__wrap, .el-select-dropdown__wrap, .modal-card {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.36) transparent;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.main::-webkit-scrollbar,
+.content::-webkit-scrollbar,
+.el-dialog__body::-webkit-scrollbar,
+.el-table__body-wrapper::-webkit-scrollbar,
+.el-scrollbar__wrap::-webkit-scrollbar,
+.el-select-dropdown__wrap::-webkit-scrollbar,
+.modal-card::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+.main::-webkit-scrollbar-track,
+.content::-webkit-scrollbar-track,
+.el-dialog__body::-webkit-scrollbar-track,
+.el-table__body-wrapper::-webkit-scrollbar-track,
+.el-scrollbar__wrap::-webkit-scrollbar-track,
+.el-select-dropdown__wrap::-webkit-scrollbar-track,
+.modal-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+.main::-webkit-scrollbar-thumb,
+.content::-webkit-scrollbar-thumb,
+.el-dialog__body::-webkit-scrollbar-thumb,
+.el-table__body-wrapper::-webkit-scrollbar-thumb,
+.el-scrollbar__wrap::-webkit-scrollbar-thumb,
+.el-select-dropdown__wrap::-webkit-scrollbar-thumb,
+.modal-card::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.34);
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+.main::-webkit-scrollbar-thumb:hover,
+.content::-webkit-scrollbar-thumb:hover,
+.el-dialog__body::-webkit-scrollbar-thumb:hover,
+.modal-card::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.56);
+}
+
+/* Unified Card Surfaces */
+.shell .content .card,
+.shell .content .stat-card,
+.shell .content .panel,
+.shell .content .interview-shell {
+  border-radius: 14px !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -10px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Unified Element Plus Inputs, Selects & Primary Buttons */
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  border-radius: 9px !important;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease !important;
+}
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px #14171f inset, 0 0 0 3px rgba(20, 23, 31, 0.08) !important;
+}
+.el-button {
+  border-radius: 9px !important;
+  font-weight: 550 !important;
+}
+.el-button--primary {
+  background-color: #14171f !important;
+  border-color: #14171f !important;
+  color: #ffffff !important;
+}
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background-color: #272b33 !important;
+  border-color: #272b33 !important;
+  color: #ffffff !important;
+}
+
+/* Global Element Plus Poppers (Dropdown / Select / Autocomplete / Date / Time / Popover) */
+.el-dropdown__popper.el-popper,
+.el-select__popper.el-popper,
+.el-picker__popper.el-popper,
+.el-autocomplete__popper.el-popper,
+.el-popover.el-popper {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.15), 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+.el-dropdown__popper .el-popper__arrow,
+.el-select__popper .el-popper__arrow,
+.el-picker__popper .el-popper__arrow,
+.el-autocomplete__popper .el-popper__arrow {
+  display: none !important;
+}
+
+/* Global Dropdown Menus */
+.el-dropdown__popper .el-dropdown-menu {
+  min-width: 148px;
+  padding: 5px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.el-dropdown__popper .el-dropdown-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  line-height: 1.35 !important;
+  color: #1f2430 !important;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.el-dropdown__popper .el-dropdown-menu__item .el-icon {
+  font-size: 15px;
+  margin-right: 0 !important;
+  color: #6b7280;
+}
+.el-dropdown__popper .el-dropdown-menu__item:not(.is-disabled):hover,
+.el-dropdown__popper .el-dropdown-menu__item:not(.is-disabled):focus {
+  background: #f3f4f6 !important;
+  color: #111318 !important;
+}
+.el-dropdown__popper .el-dropdown-menu__item:not(.is-disabled):hover .el-icon,
+.el-dropdown__popper .el-dropdown-menu__item:not(.is-disabled):focus .el-icon {
+  color: #111318;
+}
+.el-dropdown__popper .el-dropdown-menu__item--divided {
+  position: relative;
+  margin-top: 9px !important;
+  border-top: 0 !important;
+}
+.el-dropdown__popper .el-dropdown-menu__item--divided::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: -5px;
+  height: 1px;
+  margin: 0 !important;
+  background: rgba(15, 23, 42, 0.07) !important;
+  pointer-events: none;
+}
+
+/* Global Select & Autocomplete Dropdown Items */
+.el-select-dropdown__list,
+.el-autocomplete-suggestion__list {
+  padding: 5px !important;
+}
+.el-select-dropdown__item,
+.el-autocomplete-suggestion li {
+  border-radius: 8px !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
+  color: #1f2430 !important;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.el-select-dropdown__item.is-hovering,
+.el-select-dropdown__item:hover,
+.el-autocomplete-suggestion li:hover {
+  background: #f3f4f6 !important;
+  color: #111318 !important;
+}
+.el-select-dropdown__item.is-selected {
+  background: #f3f4f6 !important;
+  color: #111318 !important;
+  font-weight: 650 !important;
+}
+
+/* Global Date & Time Pickers */
+.el-picker__popper .el-date-picker__header-label:hover,
+.el-picker__popper .el-picker-panel__icon-btn:hover {
+  color: #111318 !important;
+}
+.el-picker__popper .el-date-table td.today .el-date-table-cell__text {
+  color: #111318 !important;
+  font-weight: 700 !important;
+  background: #f3f4f6 !important;
+  border-radius: 50% !important;
+}
+.el-picker__popper .el-date-table td.available:hover .el-date-table-cell__text {
+  background: #f3f4f6 !important;
+  color: #111318 !important;
+  border-radius: 50% !important;
+}
+.el-picker__popper .el-date-table td.current:not(.disabled) .el-date-table-cell__text {
+  background: #14171f !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  border-radius: 50% !important;
+}
+.el-picker__popper .el-time-spinner__item.is-active:not(.is-disabled) {
+  color: #111318 !important;
+  font-weight: 700 !important;
+}
+.el-picker__popper .el-time-panel__btn.confirm {
+  color: #14171f !important;
+  font-weight: 700 !important;
+}
+
+/* Global Dialogs & MessageBox */
+.el-overlay {
+  background-color: rgba(15, 23, 42, 0.36) !important;
+  backdrop-filter: blur(3px);
+}
+.el-dialog,
+.el-message-box {
+  border-radius: 18px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08) !important;
+}
+.el-dialog__title,
+.el-message-box__title {
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  color: #111318 !important;
+}
+.el-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.el-dialog__footer .el-button + .el-button {
+  margin-left: 0 !important;
+}
+
+
+/* === SITEWIDE_UNIFY_1345 === */
+/* 1. Unified Page Headers & Primary Header Actions */
+.workspace-page .page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.workspace-page .page-head h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: #111318;
+}
+
+.workspace-page .page-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.workspace-page .page-head-actions .el-button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .workspace-page .page-head {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .workspace-page .page-head h1 {
+    font-size: 21px;
+  }
+}
+
+/* 2. Unified Delete / Warning Confirm Dialog */
+.el-message-box.app-confirm-box {
+  border-radius: 18px !important;
+  border: 1px solid #e6e9ef !important;
+  padding: 20px 22px 18px !important;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+
+.el-message-box.app-confirm-box .el-message-box__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111318;
+}
+
+.el-message-box.app-confirm-box .el-message-box__message {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #525a68;
+}
+
+.el-message-box.app-confirm-box .el-message-box__btns {
+  padding-top: 14px;
+  gap: 8px;
+}
+
+.el-message-box.app-confirm-box .el-message-box__btns .el-button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.el-message-box.app-confirm-danger .el-message-box__btns .confirm-danger-btn {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.el-message-box.app-confirm-danger .el-message-box__btns .confirm-danger-btn:hover,
+.el-message-box.app-confirm-danger .el-message-box__btns .confirm-danger-btn:focus {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #ffffff !important;
+}
+
+/* 3. Unified Empty States */
+.app-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 36px 20px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed rgba(20, 23, 31, 0.12);
+  background: #fafbfc;
+}
+
+.app-empty.app-empty-compact {
+  padding: 28px 16px;
+  margin: 8px 0;
+  border: none;
+  background: transparent;
+}
+
+.app-empty strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #14171f;
+}
+
+.app-empty > span,
+.app-empty > p {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.app-empty .el-button--primary,
+.app-empty .el-button--primary > span {
+  color: #ffffff !important;
+}
+
+.app-empty .el-button {
+  margin-top: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.dashboard-empty-state,
+.todo-empty,
+.board-empty,
+.study-empty-state,
+.empty-nutrients {
+  color: #6b7280;
+  border-color: rgba(20, 23, 31, 0.12);
+}
+
+/* 4. Unified Monochrome Loading Mask & Spinner */
+.el-loading-mask {
+  background-color: rgba(248, 249, 251, 0.78) !important;
+  backdrop-filter: blur(2px);
+  border-radius: inherit;
+}
+
+.el-loading-spinner .path {
+  stroke: #14171f !important;
+  stroke-width: 2.4;
+}
+
+.el-loading-spinner .el-loading-text {
+  color: #525a68 !important;
+  font-size: 13px;
+}
+
+/* 5. Unified Interviews el-dialog Form Layout */
+.interview-el-dialog .interview-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.interview-el-dialog .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.interview-el-dialog .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.interview-el-dialog .field.full {
+  grid-column: 1 / -1;
+}
+
+.interview-el-dialog .field > span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.interview-el-dialog .field-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.interview-el-dialog .field-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.interview-el-dialog .field-add,
+.interview-el-dialog .field-manage,
+.interview-el-dialog .option-delete {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #525a68;
+  cursor: pointer;
+}
+
+.interview-el-dialog .field-add:hover,
+.interview-el-dialog .field-manage:hover {
+  color: #14171f;
+}
+
+.interview-el-dialog .option-delete {
+  color: #dc2626;
+}
+
+.interview-el-dialog .option-manager {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e6e9ef;
+  background: #f8f9fb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.interview-el-dialog .option-manager-head {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.interview-el-dialog .option-manager-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #14171f;
+}
+
+.interview-el-dialog .option-manager-empty {
+  font-size: 12px;
+  color: #8a93a3;
+}
+
+.interview-el-dialog .form-error,
+.interview-el-dialog .error-text {
+  margin: 0;
+  font-size: 12.5px;
+  color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .interview-el-dialog .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 6. Dashboard Custom Repeat el-select Alignment */
+.todo-custom-repeat-row .todo-repeat-unit-select {
+  width: 96px;
+}
+
+.todo-custom-repeat-row .todo-repeat-unit-select .el-select__wrapper {
+  min-height: 34px;
+  border-radius: 8px;
+}
+
+
+/* === UNIFIED_DRAG_SCHEME_B === */
+/* Scheme B: Minimal Frameless Solid-Card Glide (unified across all views) */
+.drag-b-ghost,
+.drag-b-ghost::before,
+.drag-b-ghost::after {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.drag-b-ghost > * {
+  opacity: 0 !important;
+}
+
+.drag-b-chosen:not(.drag-b-ghost) {
+  cursor: grabbing !important;
+}
+
+.drag-b-fallback {
+  opacity: 1 !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(20, 23, 31, 0.14) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+  cursor: grabbing !important;
+  pointer-events: none !important;
+  z-index: 9999 !important;
+  transition: box-shadow 0.14s ease !important;
+}
+
+.drag-b-fallback > * {
+  opacity: 1 !important;
+}
+
+/* Neutralize legacy drop-before/drop-after line indicators so all views share clean live glide */
+.study-plan-card.drop-before,
+.study-plan-card.drop-after,
+.supplement-item.drop-before,
+.supplement-item.drop-after,
+.ingredient-editor.drop-before,
+.ingredient-editor.drop-after,
+.nutrient-row.drop-before,
+.nutrient-row.drop-after {
+  box-shadow: none !important;
+}

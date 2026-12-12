@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Yang 的个人空间：记录技术与想法，连接 DayOfMine。"><title>Yang — 个人空间</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<svg class="svg-defs" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.4A9 9 0 0 1 8.6 4 9 9 0 1 0 20 15.4Z"/></symbol>
+<symbol id="i-write" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15l-1 5Zm10 0h7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1v15"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-5 8-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2-2 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</defs></svg>
+<a class="skip-link" href="#main">跳转到主要内容</a>
+<div class="site-wrap" id="top">
+<header class="site-header"><a class="wordmark" href="#about" aria-label="Yang 的主页">Yang<span>.</span></a><nav aria-label="主导航"><a class="nav-link active" href="#about">首页</a><a class="nav-link" href="#writing">文章</a><a class="nav-link" href="#projects">项目</a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" aria-label="切换到深色模式" title="切换到深色模式"><svg><use href="#i-moon"/></svg></button><button class="text-button" id="new-post">写一篇</button></div></header>
+
+<main id="main">
+<section class="intro intro-text" id="about" aria-labelledby="hello"><div class="intro-copy"><h1 id="hello">记录，<br><span>不止代码。</span></h1><a class="read-link" href="#writing">阅读最新文章</a></div></section>
+<section class="projects-section" id="projects" aria-label="项目与链接">
+ <div class="project-toolbar"><button type="button" class="text-button" id="add-project">添加链接</button></div>
+ <div class="project-grid" id="project-grid"></div>
+</section>
+<section class="writing-section" id="writing" aria-labelledby="writing-title"><div class="section-heading"><h2 id="writing-title">最新文章 <span class="section-count" id="post-count">3</span></h2><button class="text-button" id="search-toggle" aria-label="搜索文章" aria-expanded="false">搜索</button></div><div class="search-wrap" id="search-wrap" hidden><label><svg><use href="#i-search"/></svg><input type="search" id="post-search" placeholder="搜索标题、正文或标签" aria-label="搜索文章内容"></label></div><div class="filter-row"><div class="post-filters" role="tablist" aria-label="文章分类"><button role="tab" aria-selected="true" data-filter="全部">全部</button><button role="tab" aria-selected="false" data-filter="开发笔记">开发笔记</button><button role="tab" aria-selected="false" data-filter="工程实践">工程实践</button><button role="tab" aria-selected="false" data-filter="学习随记">学习随记</button><button role="tab" aria-selected="false" data-filter="草稿">草稿</button></div><details class="topics-section"><summary>话题</summary><div class="topic-tags" id="topic-tags"></div></details></div><div id="post-list" class="post-list"></div><div class="writing-bottom"><span id="results-label">共 3 篇记录</span></div></section>
+</main>
+<footer class="site-footer"><span id="cloud-status" role="status">正在连接服务器…</span><div><button id="cloud-account">登录</button><button id="cloud-reload">刷新</button><button id="cloud-import">导入旧内容</button><button id="preview-info">设计参考</button><button id="export-data" title="下载文章与附件备份">导出内容</button></div></footer>
+</div>
+<dialog id="post-editor" class="writing-dialog" aria-labelledby="editor-heading">
+ <div class="writing-shell">
+  <header class="writing-topbar">
+   <span class="wordmark">Yang.</span>
+   <button type="button" class="text-button" data-close="post-editor" aria-label="关闭文章编辑器">返回首页</button>
+  </header>
+  <section class="writing-page">
+   <div class="writing-heading"><h2 id="editor-heading">写文章</h2></div>
+   <form id="post-form">
+    <div class="form-error" id="post-error" role="alert" hidden></div>
+    <div class="writing-field">
+     <label for="edit-title">文章标题</label>
+     <div class="counted-field"><input id="edit-title" name="title" maxlength="200" required aria-describedby="title-count"><span class="field-count" id="title-count">0 / 200</span></div>
+    </div>
+    <div class="writing-field">
+     <label for="edit-summary">摘要</label>
+     <div class="counted-field"><textarea id="edit-summary" rows="3" maxlength="500" aria-describedby="summary-count"></textarea><span class="field-count" id="summary-count">0 / 500</span></div>
+    </div>
+    <div class="writing-field">
+     <div class="markdown-heading"><label id="markdown-label" for="edit-body">Markdown 正文</label><div class="markdown-tools"><div class="markdown-tabs" role="tablist" aria-label="正文显示方式"><button type="button" role="tab" id="markdown-edit-tab" aria-selected="true" aria-controls="markdown-editor-panel">编辑</button><button type="button" role="tab" id="markdown-preview-tab" aria-selected="false" aria-controls="markdown-preview-panel" tabindex="-1">预览</button></div><div class="import-actions"><button type="button" id="import-markdown">导入 Markdown</button></div></div></div>
+     <div id="markdown-editor-panel" role="tabpanel" aria-labelledby="markdown-edit-tab"><textarea id="edit-body" class="markdown-editor" rows="16" required spellcheck="false"></textarea></div>
+     <div id="markdown-preview-panel" class="markdown-preview reader-content" role="tabpanel" aria-labelledby="markdown-preview-tab" tabindex="0" hidden></div>
+     <div class="import-notice" id="import-notice" role="status" hidden></div>
+     <div class="attachment-panel" id="attachment-panel" hidden><div class="attachment-heading">附件 <span id="attachment-count"></span></div><ul id="attachment-list"></ul></div>
+    </div>
+    <section class="writing-options" id="writing-options" aria-label="分类与标签">
+     <div class="form-row">
+      <div class="field"><div class="category-label-row"><label id="category-label" for="category-trigger">分类</label><button type="button" id="manage-categories">管理分类</button></div>
+       <div class="category-select" id="category-select">
+        <select id="edit-category" hidden aria-hidden="true" tabindex="-1"><option>开发笔记</option><option>工程实践</option><option>学习随记</option></select>
+        <button type="button" id="category-trigger" role="combobox" aria-labelledby="category-label" aria-controls="category-options" aria-haspopup="listbox" aria-expanded="false"><span id="category-value">开发笔记</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+        <div id="category-options" class="category-options" role="listbox" aria-labelledby="category-label" hidden>
+         <button type="button" id="category-0" role="option" data-category="开发笔记" aria-selected="true" tabindex="-1">开发笔记</button>
+         <button type="button" id="category-1" role="option" data-category="工程实践" aria-selected="false" tabindex="-1">工程实践</button>
+         <button type="button" id="category-2" role="option" data-category="学习随记" aria-selected="false" tabindex="-1">学习随记</button>
+        </div>
+       </div>
+      </div>
+      <label class="field">标签<input id="edit-tags" maxlength="80" placeholder="用逗号分隔"></label>
+     </div>
+    </section>
+    <div class="editor-state" role="status"><span id="editor-state-label">草稿</span><span id="editor-dirty" hidden>尚有未保存修改</span></div>
+    <div class="writing-actions">
+     <button class="button" type="submit" name="save-mode" value="draft">保存草稿</button>
+     <button class="button secondary" type="submit" name="save-mode" value="saved">保存文章</button>
+     <button type="button" class="text-button" id="export-working-copy" hidden>导出当前编辑</button><span class="local-save-note">保存到服务器</span>
+    </div>
+   </form>
+  </section>
+ </div>
+</dialog>
+<dialog id="markdown-import-dialog" class="small-dialog" aria-labelledby="markdown-import-heading">
+ <form id="markdown-import-form">
+  <div class="dialog-header"><h2 id="markdown-import-heading">导入 Markdown</h2><button type="button" class="icon-button" data-close="markdown-import-dialog" aria-label="关闭 Markdown 导入"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body">
+   <label class="field">Markdown 文档<input type="file" id="md-file" accept=".md,.markdown,text/markdown,text/plain" required></label>
+   <label class="field">附件文件夹（可选）<input type="file" id="asset-folder" webkitdirectory multiple></label>
+   <p class="form-error" id="markdown-import-error" role="alert" hidden></p>
+  </div>
+  <div class="dialog-footer"><span class="local-save-note">附件随文章同步</span><div><button type="button" class="button secondary" data-close="markdown-import-dialog">取消</button><button type="submit" class="button" id="confirm-markdown-import">导入</button></div></div>
+ </form>
+</dialog>
+<dialog id="category-manager" class="small-dialog" aria-labelledby="category-manager-title">
+ <div class="dialog-header"><h2 id="category-manager-title">管理分类</h2><button type="button" class="icon-button" data-close="category-manager" aria-label="关闭分类管理"><svg><use href="#i-close"/></svg></button></div>
+ <div class="dialog-body">
+  <form id="category-form" class="category-add-form"><label class="field" for="new-category">新分类<input id="new-category" maxlength="24" required autocomplete="off" placeholder="输入分类名称"></label><button type="submit" class="button">新增</button></form>
+  <p class="form-error" id="category-error" role="alert" hidden></p>
+  <ul class="category-manager-list" id="category-manager-list"></ul>
+  <p class="local-save-note" id="category-minimum" hidden>至少保留一个分类。</p>
+  <div class="category-migration" id="category-migration" hidden><p id="category-migration-text"></p><div id="category-migration-targets" role="group" aria-label="选择文章迁移分类"></div><div class="category-migration-actions"><button type="button" class="button" id="confirm-category-delete" disabled>迁移并删除</button><button type="button" class="text-button" id="cancel-category-delete">取消</button></div></div>
+ </div>
+</dialog>
+<dialog id="project-editor" class="small-dialog" aria-labelledby="project-heading"><form id="project-form"><div class="dialog-header"><h2 id="project-heading">添加链接</h2><button type="button" class="icon-button" data-close="project-editor" aria-label="关闭链接编辑器"><svg><use href="#i-close"/></svg></button></div><div class="dialog-body"><label class="field">名称<input id="project-title" maxlength="60" required></label><label class="field">网址<input id="project-url" type="url" placeholder="https://example.com" required></label><div class="form-error" id="project-error" role="alert" hidden></div></div><div class="dialog-footer"><span class="local-save-note">保存到服务器</span><button class="button" type="submit">保存链接</button></div></form></dialog>
+<dialog id="post-reader" class="reader-dialog" aria-labelledby="reader-title"><div class="dialog-header reader-header"><span class="reader-section-label">文章</span><div><button class="subtle-button" id="edit-current-post"><svg><use href="#i-write"/></svg>编辑文章</button><button class="icon-button" data-close="post-reader" aria-label="关闭文章"><svg><use href="#i-close"/></svg></button></div></div><article class="reader-paper"><div class="reader-meta" id="reader-meta"></div><h2 id="reader-title"></h2><p class="reader-summary" id="reader-summary"></p><div class="reader-content" id="reader-content"></div></article></dialog>
+<dialog id="info-dialog" aria-labelledby="info-heading"><div class="dialog-header"><h2 id="info-heading">设计参考</h2><button class="icon-button" data-close="info-dialog" aria-label="关闭设计说明"><svg><use href="#i-close"/></svg></button></div><div class="dialog-body info-body"><a class="reference" href="https://www.notion.com/" target="_blank" rel="noopener noreferrer"><strong>Notion</strong><span>白底、深色文字与浅灰分割线。</span><small>notion.com</small></a><p>布局参考本地 Blog 前端的文章预览与阅读排版，配色沿用 Notion 风格的黑白灰。</p><p>文章、草稿、链接与附件按账号保存在服务器，可在其他设备登录后继续编辑。</p></div></dialog>
+<div class="project-context-menu" id="project-context-menu" role="menu" aria-label="链接操作" hidden>
+ <button type="button" role="menuitem" id="context-edit-project" tabindex="-1">编辑</button>
+ <button type="button" role="menuitem" id="context-delete-project" tabindex="-1">删除</button>
+</div>
+<dialog id="legacy-dialog" class="small-dialog" aria-labelledby="legacy-title">
+ <div class="dialog-header"><h2 id="legacy-title">导入旧内容</h2><button id="legacy-close" class="icon-button" type="button" aria-label="关闭导入">×</button></div>
+ <div class="dialog-body"><p class="local-save-note">合并到服务器，保留已有文章。原设备的内容可先导出为 JSON 备份。</p><button id="legacy-browser" type="button" class="button secondary">导入当前浏览器内容</button><form id="legacy-form"><label class="field">JSON 备份<input id="legacy-file" type="file" accept=".json,application/json" required></label><button class="button" type="submit">导入备份</button></form><p id="legacy-error" class="form-error" role="alert" hidden></p></div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+<script src="writing.js"></script>
+<script src="categories.js"></script>
+<script src="projects.js"></script>
+<script src="cloud.js"></script></body></html>
