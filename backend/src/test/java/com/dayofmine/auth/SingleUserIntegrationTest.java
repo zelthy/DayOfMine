@@ -58,6 +58,21 @@ class SingleUserIntegrationTest {
   }
 
   @Test
+  void ownerCanLoginWithPasswordOnlyAndWrongPasswordIsRejected() throws Exception {
+    mvc.perform(post("/api/v1/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(Map.of("password", "StrongPass123!"))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.user.id").value(2))
+        .andExpect(jsonPath("$.user.username").value("Yang"));
+
+    mvc.perform(post("/api/v1/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(Map.of("password", "WrongPass999!"))))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void onlyOwnerCanLoginAndMultiAccountEndpointsAreRemoved() throws Exception {
     for (var u : new User[] { owner, other }) {
       mvc.perform(post("/api/v1/auth/login")

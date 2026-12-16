@@ -29,7 +29,7 @@ public class AuthController {
     secure = s;
   }
 
-  public record LoginRequest(@NotBlank String identity, @NotBlank String password) {}
+  public record LoginRequest(String identity, @NotBlank String password) {}
   public record AccessResponse(String accessToken, java.time.Instant expiresAt, AuthService.UserView user) {}
 
   @PostMapping("/auth/login")

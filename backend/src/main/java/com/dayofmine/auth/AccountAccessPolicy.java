@@ -19,6 +19,14 @@ public class AccountAccessPolicy {
     this.ownerId = ownerId;
   }
 
+  public boolean isSingleUser() {
+    return singleUser;
+  }
+
+  public long ownerId() {
+    return ownerId;
+  }
+
   public boolean allows(User user) {
     return user != null && user.enabled && (!singleUser || (user.id != null && user.id == ownerId));
   }

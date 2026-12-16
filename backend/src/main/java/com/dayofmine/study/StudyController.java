@@ -126,7 +126,7 @@ public class StudyController {
           copyPlan.priority = def(sp.priority, "MEDIUM");
           copyPlan.progress = 0;
           copyPlan.sortOrder = j;
-          copyPlan.resources = sp.resources;
+          copyPlan.setResources(sp.getResources());
           copyPlan.notes = sp.notes;
           plans.save(copyPlan);
         }
@@ -368,7 +368,7 @@ public class StudyController {
     x.status = def(b.status(), "NOT_STARTED");
     x.priority = def(b.priority(), "MEDIUM");
     x.progress = b.progress() == null ? 0 : b.progress();
-    x.resources = b.resources();
+    x.setResources(b.resources());
     x.notes = b.notes();
   }
 

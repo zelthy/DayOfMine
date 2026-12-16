@@ -5,13 +5,15 @@ import { confirmDelete } from '../utils/confirmDialog'
 import { api } from '../api/client'
 import type { Job, Status } from '../types'
 import { builtInStatusLabels, recruitmentLabels } from '../utils/jobApplications'
-import { getErrorMessage, isConfirmCancelled } from '../utils/apiError'
+import { businessDateString } from '../utils/businessDate'
+import { isConfirmCancelled, notifyApiError } from '../utils/apiError'
 import StatusManagerDialog from '../components/StatusManagerDialog.vue'
 import BoardView from './BoardView.vue'
 import ActionButton from '../components/ActionButton.vue'
+import EmptyState from '../components/EmptyState.vue'
 
 const items = ref<Job[]>([]); const statuses = ref<Status[]>([]); const total = ref(0)
-const page = ref(1); const search = ref(''); const loading = ref(false); const dialog = ref(false)
+const page = ref(1); const search = ref(''); const loading = ref(false); const saving = ref(false); const dialog = ref(false)
 const boardRefreshKey = ref(0)
 const viewMode = ref<'list' | 'board'>('list')
 const editing = ref<number | null>(null); const form = reactive<any>({})
@@ -54,11 +56,14 @@ function open(job?: Job) { reset(); editing.value = job?.id || null; previousSta
 function handleStatusChange(value: string) { if (value !== manageStatusValue) { previousStatus.value = value; return } form.statusCode = previousStatus.value; openStatusManager() }
 async function load() { loading.value = true; try { const [statusResponse, jobsResponse] = await Promise.all([api.get('/application-statuses'), api.get('/job-applications', { params: { search: search.value, page: page.value - 1, size: 20 } })]); statuses.value = statusResponse.data; items.value = jobsResponse.data.content; total.value = jobsResponse.data.totalElements } finally { loading.value = false } }
 async function save() {
+  if (saving.value) return
   if (!form.companyName || !form.positionName) return ElMessage.warning('请填写公司和岗位名称')
+  saving.value = true
   try {
     if (editing.value) await api.put(`/job-applications/${editing.value}`, form); else await api.post('/job-applications', form)
     dialog.value = false; ElMessage.success('岗位已保存'); await load(); boardRefreshKey.value += 1
   } catch { /* The API client already reports the request error. */ }
+  finally { saving.value = false }
 }
 async function remove(id: number) {
   try {
@@ -66,7 +71,7 @@ async function remove(id: number) {
     await api.delete(`/job-applications/${id}`)
     ElMessage.success('岗位已删除'); await load(); boardRefreshKey.value += 1
   } catch (error: any) {
-    if (!isConfirmCancelled(error)) ElMessage.error(getErrorMessage(error, '删除失败，请稍后重试'))
+    if (!isConfirmCancelled(error)) notifyApiError(error, '删除失败，请稍后重试')
   }
 }
 async function exportCsv() {
@@ -75,7 +80,7 @@ async function exportCsv() {
     const url = URL.createObjectURL(response.data)
     const link = document.createElement('a')
     link.href = url
-    link.download = `job-applications-${new Date().toISOString().slice(0, 10)}.csv`
+    link.download = `job-applications-${businessDateString()}.csv`
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -144,14 +149,15 @@ onMounted(load)
     </template>
   </el-table-column>
     <template #empty>
-      <div class="app-empty app-empty-compact">
-        <strong>暂无岗位记录</strong>
-        <span>还没有匹配的投递机会，点击右上角「新增投递」开始记录。</span>
-      </div>
+      <EmptyState
+        variant="compact"
+        title="暂无岗位记录"
+        description="还没有匹配的投递机会，点击右上角「新增投递」开始记录。"
+      />
     </template>
   </el-table><el-pagination v-model:current-page="page" :total="total" :page-size="20" layout="prev, pager, next, total" @current-change="load" /></section>
     <div v-else id="embedded-board" class="embedded-board-shell"><BoardView :refresh-key="boardRefreshKey" :search="search" @changed="load" /></div>
-    <el-dialog v-model="dialog" :title="editing ? '编辑岗位投递' : '新增岗位投递'" width="720"><el-form :model="form" label-position="top"><div class="form-two-col"><el-form-item label="公司名称" required><el-input v-model="form.companyName" placeholder="例如：字节跳动" /></el-form-item><el-form-item label="岗位名称" required><el-input v-model="form.positionName" placeholder="例如：后端开发实习生" /></el-form-item><el-form-item label="招聘类型"><el-select v-model="form.recruitmentType" style="width:100%"><el-option v-for="(label, value) in recruitmentLabels" :key="value" :label="label" :value="value" /></el-select></el-form-item><el-form-item label="当前阶段"><el-select v-model="form.statusCode" style="width:100%" @change="handleStatusChange"><el-option v-for="status in statuses" :key="status.code" :label="statusText(status.code)" :value="status.code" /><el-option key="manage-status" value="__MANAGE_STATUSES__" label="管理进度" /></el-select></el-form-item><el-form-item label="工作地点"><el-input v-model="form.location" placeholder="例如：北京" /></el-form-item><el-form-item label="投递日期"><el-date-picker v-model="form.appliedDate" value-format="YYYY-MM-DD" style="width:100%" /></el-form-item></div><el-form-item label="岗位链接"><el-input v-model="form.jdUrl" placeholder="粘贴岗位链接" /></el-form-item><el-form-item label="岗位描述（JD）"><el-input v-model="form.jdText" type="textarea" :autosize="{ minRows: 6, maxRows: 14 }" placeholder="粘贴岗位职责和任职要求" /></el-form-item></el-form><template #footer><el-button @click="dialog = false">取消</el-button><el-button type="primary" @click="save">保存岗位</el-button></template></el-dialog>
+    <el-dialog v-model="dialog" :title="editing ? '编辑岗位投递' : '新增岗位投递'" width="720"><el-form :model="form" label-position="top"><div class="form-two-col"><el-form-item label="公司名称" required><el-input v-model="form.companyName" placeholder="例如：字节跳动" /></el-form-item><el-form-item label="岗位名称" required><el-input v-model="form.positionName" placeholder="例如：后端开发实习生" /></el-form-item><el-form-item label="招聘类型"><el-select v-model="form.recruitmentType" style="width:100%"><el-option v-for="(label, value) in recruitmentLabels" :key="value" :label="label" :value="value" /></el-select></el-form-item><el-form-item label="当前阶段"><el-select v-model="form.statusCode" style="width:100%" @change="handleStatusChange"><el-option v-for="status in statuses" :key="status.code" :label="statusText(status.code)" :value="status.code" /><el-option key="manage-status" value="__MANAGE_STATUSES__" label="管理进度" /></el-select></el-form-item><el-form-item label="工作地点"><el-input v-model="form.location" placeholder="例如：北京" /></el-form-item><el-form-item label="投递日期"><el-date-picker v-model="form.appliedDate" value-format="YYYY-MM-DD" style="width:100%" /></el-form-item></div><el-form-item label="岗位链接"><el-input v-model="form.jdUrl" placeholder="粘贴岗位链接" /></el-form-item><el-form-item label="岗位描述（JD）"><el-input v-model="form.jdText" type="textarea" :autosize="{ minRows: 6, maxRows: 14 }" placeholder="粘贴岗位职责和任职要求" /></el-form-item></el-form><template #footer><el-button :disabled="saving" @click="dialog = false">取消</el-button><el-button type="primary" :loading="saving" @click="save">保存岗位</el-button></template></el-dialog>
     <StatusManagerDialog v-model="statusDialog" v-model:statuses="statuses" @changed="boardRefreshKey += 1" @reload="load" />
   </div>
 </template>

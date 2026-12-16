@@ -15,6 +15,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,6 +34,7 @@ class ApiIntegrationTest {
   @Autowired UserRepository users;
   @Autowired PasswordEncoder encoder;
   @Autowired ObjectMapper json;
+  @Autowired JdbcTemplate jdbc;
   String token;
 
   @BeforeEach
@@ -106,16 +108,26 @@ class ApiIntegrationTest {
   @Test void studyPlanLifecycleAndDashboard() throws Exception {
     long directionId = createDirection();
     String resources = "[{\"title\":\"Spring 文档\",\"url\":\"https://spring.io/projects/spring-boot\"}]";
+    String legacyResources = resources.replace("}]", ",\"scope\":\"P1–20\"}]");
     long planId = json.readTree(postJson("/api/v1/study-plans",
         Map.of("directionId", directionId, "title", "四周计划", "status", "IN_PROGRESS",
-            "priority", "HIGH", "progress", 10, "resources", resources))
+            "priority", "HIGH", "progress", 10, "resources", legacyResources))
         .getResponse().getContentAsString()).path("id").asLong();
+    String resourcesQuery = "SELECT resources FROM study_plans WHERE id = ?";
+    Assertions.assertEquals(resources, jdbc.queryForObject(resourcesQuery, String.class, planId));
+
+    jdbc.update("UPDATE study_plans SET resources = ? WHERE id = ?", legacyResources, planId);
+    mvc.perform(get("/api/v1/study-plans").header("Authorization", "Bearer " + token))
+        .andExpect(status().isOk()).andExpect(jsonPath("$[0].resources").value(resources));
+    Assertions.assertEquals(legacyResources, jdbc.queryForObject(resourcesQuery, String.class, planId));
+
     mvc.perform(put("/api/v1/study-plans/{id}", planId).header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of(
                 "directionId", directionId, "title", "实现 JWT", "status", "COMPLETED",
-                "priority", "HIGH", "progress", 100, "resources", resources))))
+                "priority", "HIGH", "progress", 100, "resources", legacyResources))))
         .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"))
         .andExpect(jsonPath("$.progress").value(100)).andExpect(jsonPath("$.resources").value(resources));
+    Assertions.assertEquals(resources, jdbc.queryForObject(resourcesQuery, String.class, planId));
     mvc.perform(get("/api/v1/study-plans").header("Authorization", "Bearer " + token))
         .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(planId))
         .andExpect(jsonPath("$[0].title").value("实现 JWT"));

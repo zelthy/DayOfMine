@@ -11,6 +11,8 @@
 .shell .topbar{height:68px;min-height:68px;padding:0 36px;border-bottom:1px solid var(--divider);background:var(--bg)}
 .shell .topbar .breadcrumb{font-size:16px}
 .shell .content{max-width:1680px;padding:34px 34px 40px}
+/* Align other pages with the heading inset in the notes canvas. */
+.shell .content:not(:has(> .notes-studio)){padding-inline:31px}
 .shell .content .workspace-page{padding:0;margin:0;max-width:none;min-width:0;color:var(--text);background:transparent;font-size:16px}
 .shell .content .workspace-page :is(.page-head,.page-header,.interviews-head){display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;min-height:76px;margin:0 0 28px;padding:0}
 .shell .content .workspace-page :is(.page-head,.page-header,.interviews-head) h1{font-size:32px;line-height:40px;letter-spacing:-.8px;font-weight:650;margin:0;color:var(--text)}
@@ -32,10 +34,9 @@
 .shell .content .workspace-page .stat-card>strong{font-size:32px;font-weight:600;line-height:36px;margin:9px 0;color:var(--text)}
 .shell .content .workspace-page .stat-card>strong.success-number{color:var(--text)!important}
 .shell .content .workspace-page .el-input__wrapper{border-radius:8px;min-height:40px;font-size:16px}
-.shell .content .workspace-page .action-button{border:0;background:transparent;min-height:32px;border-radius:6px;color:var(--ui-muted);box-shadow:none}
-.shell .content .workspace-page .action-button--icon{width:32px;height:32px;padding:0}
-.shell .content .workspace-page .action-button:hover{background:var(--surface-3);color:var(--text)}
-.shell .content .workspace-page .action-button--delete:hover{color:var(--danger);background:var(--danger-soft)}
+.shell .content .workspace-page .action-button{border:1px solid transparent;background:transparent;min-height:30px;height:30px;border-radius:8px;color:#59606a;box-shadow:none}
+.shell .content .workspace-page .action-button--icon{width:30px;height:30px;padding:0}
+.shell .content .workspace-page .action-button--delete{color:#7c8490}
 .shell .content .workspace-page .status-pill{font-size:14px;border-radius:5px;min-height:21px;line-height:19px;padding:1px 7px}
 .shell .content .workspace-page .status-pill i{width:4px;height:4px}
 
@@ -73,8 +74,6 @@
 .shell .content .dashboard-page .todo-upcoming-time{width:68px;min-width:68px;white-space:nowrap;font-size:14px}
 .shell .content .dashboard-page .todo-upcoming-time small{font-size:14px;white-space:nowrap;line-height:18px}
 .shell .content .dashboard-page .todo-actions{gap:2px;flex:none}
-.shell .content .dashboard-page .todo-action{height:26px;width:26px;padding:0;border:0}
-.shell .content .dashboard-page .todo-action .el-icon{font-size:16px}
 .shell .content .dashboard-page .todo-heading-actions{gap:10px;flex-wrap:wrap}
 .shell .content .dashboard-page .todo-empty{font-size:16px;line-height:20px;color:var(--ui-muted);margin:8px 0}
 .shell .content .dashboard-page .completed-toggle{border:0;background:none;color:var(--ui-muted);font:inherit;font-size:16px;padding:0;cursor:pointer;line-height:24px}
@@ -182,7 +181,7 @@
 .shell .content .supplements-page .supplement-title-row h3{font-size:15.5px;line-height:22px;white-space:normal;overflow-wrap:anywhere}
 .shell .content .supplements-page .supplement-description{font-size:13px;line-height:18px;color:var(--ui-muted);margin:4px 0 0}
 .shell .content .supplements-page .supplement-item-actions{opacity:1;margin:2px 0 0;gap:2px;justify-content:flex-start}
-.shell .content .supplements-page .supplement-item-actions .el-button{height:24px;width:24px;padding:0;color:var(--ui-muted)}
+.shell .content .supplements-page .supplement-item-actions .action-button--icon{height:30px;width:30px;min-height:30px;padding:0}
 .shell .content .supplements-page .supplement-dose-row{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;min-height:0}
 .shell .content .supplements-page .dose-label{font-size:12px;color:var(--ui-muted)}
 .shell .content .supplements-page .supplement-dose-row strong{font-size:15px;font-weight:600;color:#14171f;white-space:nowrap}
@@ -201,7 +200,6 @@
 .shell .content .supplements-page .nutrient-row strong{font-size:16px;font-weight:500}
 .shell .content .supplements-page .nutrient-row span{font-size:14px;line-height:18px;color:var(--ui-muted);margin-top:4px}
 .shell .content .supplements-page .nutrient-row b{font-size:16px;font-weight:550;font-variant-numeric:tabular-nums}
-.shell .content .supplements-page :is(.empty-state,.empty-nutrients){padding:35px 22px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 
 /* Notes: keep the proven editor, simplify its chrome and align the page header. */
 .shell .content .notes-page .page-head{align-items:center}
@@ -323,8 +321,6 @@
 }
 
 /* White surfaces; subtle fills are reserved for interaction and semantic state. */
-.shell .content .workspace-page .action-button:hover{background:var(--hover)}
-.shell .content .workspace-page .action-button--delete:hover{background:var(--danger-soft)}
 .shell .content .workspace-page .el-button:not(.el-button--primary):not(.is-disabled):hover,
 .shell .content .notes-page .btn:not(.primary):not(:disabled):hover,
 .shell .content .notes-page .icon-btn:not(:disabled):not(.is-on):hover,
@@ -736,7 +732,7 @@ body { font-size: 16px; }
 .shell .content .jobs-list-page .board-page-embedded .job-card footer { flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; min-height: 32px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--divider); font-size: 14px; line-height: 20px; }
 .shell .content .jobs-list-page .board-page-embedded .job-card footer > .job-follow-up { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shell .content .jobs-list-page .board-page-embedded .job-card footer > .action-group { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; margin-left: auto; }
-.shell .content .jobs-list-page .board-page-embedded .job-card .action-button--icon { width: 32px; height: 32px; min-height: 32px; padding: 0; }
+.shell .content .jobs-list-page .board-page-embedded .job-card .action-button--icon { width: 30px; height: 30px; min-height: 30px; padding: 0; }
 .shell .content .jobs-list-page .board-page-embedded .board-empty { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 132px; padding: 24px 12px; border: 0; background: transparent; font-size: 14px; line-height: 22px; text-align: center; }
 @media (max-width: 760px) {
   .shell .content .jobs-list-page .board-page-embedded .embedded-board-heading { gap: 12px; }
@@ -1199,62 +1195,6 @@ body::-webkit-scrollbar-thumb:hover,
   background: #b91c1c !important;
   border-color: #b91c1c !important;
   color: #ffffff !important;
-}
-
-/* 3. Unified Empty States */
-.app-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 36px 20px;
-  text-align: center;
-  border-radius: 12px;
-  border: 1px dashed rgba(20, 23, 31, 0.12);
-  background: #fafbfc;
-}
-
-.app-empty.app-empty-compact {
-  padding: 28px 16px;
-  margin: 8px 0;
-  border: none;
-  background: transparent;
-}
-
-.app-empty strong {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #14171f;
-}
-
-.app-empty > span,
-.app-empty > p {
-  margin: 0;
-  font-size: 13px;
-  color: #6b7280;
-}
-
-.app-empty .el-button--primary,
-.app-empty .el-button--primary > span {
-  color: #ffffff !important;
-}
-
-.app-empty .el-button {
-  margin-top: 6px;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 9px;
-  font-weight: 600;
-}
-
-.dashboard-empty-state,
-.todo-empty,
-.board-empty,
-.study-empty-state,
-.empty-nutrients {
-  color: #6b7280;
-  border-color: rgba(20, 23, 31, 0.12);
 }
 
 /* 4. Unified Monochrome Loading Mask & Spinner */

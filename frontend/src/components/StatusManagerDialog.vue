@@ -12,7 +12,7 @@ import {
 } from '../utils/jobApplications'
 import { createUnifiedSortable } from '../utils/unifiedSortable'
 import { confirmDelete } from '../utils/confirmDialog'
-import { getErrorMessage, isConfirmCancelled } from '../utils/apiError'
+import { isConfirmCancelled, notifyApiError } from '../utils/apiError'
 import ActionButton from './ActionButton.vue'
 
 const props = defineProps<{
@@ -32,6 +32,7 @@ let statusInstance: Sortable | null = null
 const newStatusName = ref('')
 const newStatusColor = ref('#64748b')
 const newStatusStage = ref<BoardStageKey>('submitted')
+const adding = ref(false)
 
 function statusDisplayName(status: Status) {
   return builtInStatusLabels[status.code] || status.name || status.code
@@ -67,15 +68,17 @@ async function reorderStatuses(event: Sortable.SortableEvent) {
     ElMessage.success('进度顺序已保存')
     emit('changed')
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '顺序保存失败，请重试'))
+    notifyApiError(error, '顺序保存失败，请重试')
     emit('reload')
     void nextTick(setupStatusSortable)
   }
 }
 
 async function addStatus() {
+  if (adding.value) return
   const name = newStatusName.value.trim()
   if (!name) return ElMessage.warning('请填写进度名称')
+  adding.value = true
   try {
     const response = await api.post<Status>('/application-statuses', {
       code: `CUSTOM_${Date.now()}`,
@@ -92,7 +95,9 @@ async function addStatus() {
     emit('changed')
     await nextTick(setupStatusSortable)
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '新增进度失败，请稍后重试'))
+    notifyApiError(error, '新增进度失败，请稍后重试')
+  } finally {
+    adding.value = false
   }
 }
 
@@ -111,7 +116,7 @@ async function changeStatusBoardStage(status: Status, boardStage: BoardStageKey)
     emit('changed')
   } catch (error) {
     status.boardStage = previousStage
-    ElMessage.error(getErrorMessage(error, '看板归类保存失败，请重试'))
+    notifyApiError(error, '看板归类保存失败，请重试')
   }
 }
 
@@ -127,7 +132,7 @@ async function removeStatus(status: Status) {
     emit('changed')
   } catch (error) {
     if (!isConfirmCancelled(error)) {
-      ElMessage.error(getErrorMessage(error, '删除进度失败，请先处理该进度下的岗位'))
+      notifyApiError(error, '删除进度失败，请先处理该进度下的岗位')
     }
   }
 }
@@ -175,7 +180,7 @@ onUnmounted(closeStatusManager)
         <el-option v-for="stage in boardStageGroups" :key="stage.key" :label="`看板：${stage.label}`" :value="stage.key" />
       </el-select>
       <el-color-picker v-model="newStatusColor" />
-      <el-button type="primary" @click="addStatus">新增进度</el-button>
+      <el-button type="primary" :loading="adding" @click="addStatus">新增进度</el-button>
     </div>
   </el-dialog>
 </template>

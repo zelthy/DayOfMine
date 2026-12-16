@@ -110,3 +110,26 @@ export function formatTimeHm(value: string): string {
     hour12: false,
   }).format(new Date(value))
 }
+
+export function formatNoteDateTime(value: string, full = false): string {
+  const updated = new Date(value)
+  const options: Intl.DateTimeFormatOptions = {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }
+  if (full || updated.getFullYear() !== new Date().getFullYear()) options.year = 'numeric'
+  if (full) options.second = '2-digit'
+  return new Intl.DateTimeFormat('zh-CN', options).format(updated)
+}
+
+export function formatNoteRelativeDate(value: string): string {
+  const now = new Date()
+  const day = new Date(value)
+  if (day.toDateString() === now.toDateString()) return `今天 ${formatTimeHm(value)}`
+  now.setDate(now.getDate() - 1)
+  if (day.toDateString() === now.toDateString()) return `昨天 ${formatTimeHm(value)}`
+  return formatNoteDateTime(value)
+}

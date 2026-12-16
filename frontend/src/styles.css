@@ -695,73 +695,6 @@ button {
   color: var(--accent);
 }
 
-.login-page {
-  background: var(--bg-app);
-  grid-template-columns: minmax(0, 1fr) 480px;
-  min-height: 100vh;
-  display: grid;
-}
-.login-brand {
-  background: linear-gradient(145deg, #eef4ff, #fafbfc 65%);
-  flex-direction: column;
-  justify-content: center;
-  padding: 10vw;
-  display: flex;
-}
-.login-brand .brand-mark {
-  width: 52px;
-  height: 52px;
-  margin-bottom: 25px;
-}
-.login-brand h1 {
-  letter-spacing: -0.06em;
-  margin: 0 0 16px;
-  font-size: 48px;
-}
-.login-brand p {
-  max-width: 590px;
-  color: var(--text-secondary);
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.8;
-}
-.login-panel {
-  border-left: 1px solid var(--border-default);
-  background: var(--bg-surface);
-  place-items: center;
-  padding: 42px;
-  display: grid;
-}
-.login-card {
-  width: min(100%, 360px);
-}
-.login-card h2 {
-  margin: 0 0 8px;
-  font-size: 28px;
-}
-.login-card .muted {
-  color: var(--text-muted);
-  margin: 0 0 28px;
-}
-.login-card .el-button {
-  width: 100%;
-  margin-top: 8px;
-}
-.auth-switch {
-  width: 100%;
-  color: var(--accent);
-  font: inherit;
-  cursor: pointer;
-  background: 0 0;
-  border: 0;
-  margin-top: 16px;
-  padding: 0;
-  display: block;
-}
-.auth-switch:hover {
-  text-decoration: underline;
-}
-
 .muted {
   color: var(--text-muted);
 }
@@ -963,17 +896,6 @@ button {
     min-width: 760px;
   }
 
-  .login-page {
-    display: block;
-  }
-  .login-brand {
-    display: none;
-  }
-  .login-panel {
-    border-left: 0;
-    min-height: 100vh;
-    padding: 25px;
-  }
   .page-tabs {
     gap: 18px;
     overflow-x: auto;
@@ -989,18 +911,18 @@ button {
   display: flex;
 }
 .action-button {
-  color: #3f3f46;
-  height: 32px;
+  color: #59606a;
+  height: 30px;
   font: inherit;
   cursor: pointer;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
   justify-content: center;
   align-items: center;
   gap: 6px;
-  padding: 0 12px;
-  font-size: 14px;
+  padding: 0 9px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
   transition:
@@ -1015,51 +937,47 @@ button {
   margin: 0;
 }
 .action-button--icon {
-  border-radius: 9px;
-  width: 32px;
-  height: 32px;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
   padding: 0;
 }
 .action-button--detail {
-  color: #18181b;
-  background: #f7f7f8;
-  border-color: #e5e7eb;
+  color: #59606a;
+  background: transparent;
+  border-color: transparent;
 }
 .action-button--edit {
-  color: #3f3f46;
-  background: #fff;
-  border-color: #e5e7eb;
+  color: #59606a;
+  background: transparent;
+  border-color: transparent;
 }
 .action-button--delete {
-  color: #dc2626;
-  background: #fff;
-  border-color: #fecaca;
+  color: #7c8490;
+  background: transparent;
+  border-color: transparent;
 }
-.action-button--detail:hover {
-  color: #09090b;
-  background: #f0f0f1;
-  border-color: #d4d4d8;
-}
+.action-button--detail:hover,
 .action-button--edit:hover {
-  color: #18181b;
-  background: #f5f5f5;
-  border-color: #d4d4d8;
+  color: #17191c;
+  background: #f1f2f5;
+  border-color: transparent;
 }
 .action-button--delete:hover {
-  color: #b91c1c;
+  color: #dc2626;
   background: #fef2f2;
-  border-color: #fca5a5;
+  border-color: transparent;
 }
 .action-button--detail:active,
 .action-button--edit:active {
-  color: #18181b;
-  background: #f0f0f0;
-  border-color: #cfcfd4;
+  color: #17191c;
+  background: #e5e7eb;
+  border-color: transparent;
 }
 .action-button--delete:active {
-  color: #991b1b;
+  color: #b91c1c;
   background: #fee2e2;
-  border-color: #f87171;
+  border-color: transparent;
 }
 .action-button:focus-visible {
   outline-offset: 2px;
@@ -1093,12 +1011,10 @@ button {
 
 .job-card-links,
 .job-card footer span:last-child,
-.table-title:hover b,
-.auth-switch {
+.table-title:hover b {
   color: var(--text-secondary);
 }
-.table-title:hover b,
-.auth-switch:hover {
+.table-title:hover b {
   color: var(--text-primary);
 }
 
@@ -1130,13 +1046,13 @@ button {
   gap: 7px;
 }
 .jobs-list-page .action-button {
-  border-radius: 9px;
-  height: 32px;
-  padding: 0 10px;
+  border-radius: 8px;
+  height: 30px;
+  padding: 0 9px;
   font-size: 13px;
 }
 .jobs-list-page .action-button--icon {
-  width: 32px;
+  width: 30px;
   padding: 0;
 }
 

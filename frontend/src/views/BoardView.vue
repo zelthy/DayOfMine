@@ -7,8 +7,9 @@ import { confirmDelete } from '../utils/confirmDialog'
 import { api } from '../api/client'
 import type { Job, Status } from '../types'
 import { boardStageGroups as stageGroups, builtInStatusLabels, recruitmentLabels, type BoardStageKey as StageKey } from '../utils/jobApplications'
-import { getErrorMessage, isConfirmCancelled } from '../utils/apiError'
+import { isConfirmCancelled, notifyApiError } from '../utils/apiError'
 import StatusManagerDialog from '../components/StatusManagerDialog.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { moveBoardOptimistically } from '../utils/board'
 import ActionButton from '../components/ActionButton.vue'
 
@@ -28,6 +29,8 @@ const previousEditStatus = ref('')
 const editForm = reactive<any>({})
 const manageStatusValue = '__MANAGE_STATUSES__'
 const moveDialog = ref(false)
+const moving = ref(false)
+const savingEdit = ref(false)
 const moveListStatus = ref('')
 const pendingMove = ref<{
   job: Job; stage: StageKey; previousStage: StageKey; rollback: () => Job[]
@@ -121,8 +124,8 @@ async function updateBoardStage(event: Sortable.SortableEvent) {
         const order = orderIds.indexOf(item.id)
         return order >= 0 ? { ...item, boardSortOrder: order } : item
       })
-    } catch {
-      ElMessage.error('Board order save failed')
+    } catch (error) {
+      notifyApiError(error, '看板排序保存失败')
       await load()
     }
     await nextTick()
@@ -147,8 +150,10 @@ function cancelBoardMove() {
   nextTick(setupSortable)
 }
 async function confirmBoardMove() {
+  if (moving.value) return
   const pending = pendingMove.value
   if (!pending || !moveListStatus.value) return ElMessage.warning('请选择列表视图中的进度')
+  moving.value = true
   try {
     const response = await api.patch(`/job-applications/${pending.job.id}/status`, {
       statusCode: moveListStatus.value, boardStage: pending.stage, version: pending.job.version,
@@ -158,9 +163,11 @@ async function confirmBoardMove() {
     ElMessage.success(`已移动到「${stageLabel(pending.stage)}」，列表进度为「${selectedStatus?.name || moveListStatus.value}」`)
     pendingMove.value = null; moveListStatus.value = ''; moveDialog.value = false
     emit('changed')
-  } catch {
+  } catch (error) {
     jobs.value = pending.rollback(); pendingMove.value = null; moveListStatus.value = ''; moveDialog.value = false
-    await nextTick(); setupSortable(); ElMessage.error('状态更新失败，已恢复原位置')
+    await nextTick(); setupSortable(); notifyApiError(error, '状态更新失败，已恢复原位置')
+  } finally {
+    moving.value = false
   }
 }
 
@@ -191,16 +198,19 @@ function onEditStatusChange(value: string) {
 }
 
 async function saveEdit() {
+  if (savingEdit.value) return
   const jobId = editingJob.value
   if (jobId === null) return
   if (!editForm.companyName || !editForm.positionName) return ElMessage.warning('请填写公司和岗位名称')
+  savingEdit.value = true
   try {
     const response = await api.put('/job-applications/' + jobId, editForm)
     jobs.value = jobs.value.map((job) => job.id === jobId ? response.data : job)
     editDialog.value = false
     ElMessage.success('岗位信息已保存')
     emit('changed')
-  } catch { ElMessage.error('保存失败，请稍后重试') }
+  } catch (error) { notifyApiError(error, '保存失败，请稍后重试') }
+  finally { savingEdit.value = false }
 }
 
 async function removeJob(job: Job) {
@@ -213,7 +223,7 @@ async function removeJob(job: Job) {
     ElMessage.success('岗位已删除')
     emit('changed')
   } catch (error: any) {
-    if (!isConfirmCancelled(error)) ElMessage.error(getErrorMessage(error, '删除失败，请稍后重试'))
+    if (!isConfirmCancelled(error)) notifyApiError(error, '删除失败，请稍后重试')
   }
 }
 
@@ -226,7 +236,7 @@ onUnmounted(() => { instances.forEach((instance) => instance.destroy()) })
 </script>
 
 <template>
-  <div v-loading="loading" class="page board-page workspace-page board-page-embedded">
+  <div v-loading="loading" class="board-page board-page-embedded">
     <div class="embedded-board-heading"><div><h2>投递看板</h2><p>{{ props.search?.trim() ? '清除搜索后可拖动排序；看板状态与列表进度分别管理。' : '拖动卡片调整看板状态，列表进度可独立管理。' }}</p></div><el-button @click="openStatusManager">管理进度</el-button></div>
     <section class="board-grid" role="region" aria-label="岗位阶段看板" tabindex="0">
       <article v-for="(stage, index) in stageGroups" :key="stage.key" class="board-column">
@@ -239,7 +249,7 @@ onUnmounted(() => { instances.forEach((instance) => instance.destroy()) })
             <div class="job-card-links"><span v-if="job.jdUrl">岗位链接</span><span v-if="job.jdText">JD</span></div>
             <footer><span v-if="job.followUpDate" class="job-follow-up">跟进 {{ job.followUpDate }}</span><span class="action-group"><ActionButton compact kind="edit" @click.stop="openEdit(job)" /><ActionButton compact kind="delete" @click.stop="removeJob(job)" /></span></footer>
           </article>
-          <div v-if="!grouped(stage.key).length" class="board-empty">拖动岗位到这里</div>
+          <EmptyState v-if="!grouped(stage.key).length" variant="compact" class="board-empty" title="拖动岗位到这里" />
         </div>
       </article>
     </section>
@@ -249,12 +259,12 @@ onUnmounted(() => { instances.forEach((instance) => instance.destroy()) })
     <el-dialog v-model="moveDialog" title="更新列表进度" width="440" :close-on-click-modal="false" :close-on-press-escape="false" @closed="pendingMove && cancelBoardMove()">
       <p class="dialog-hint">岗位已移动到「{{ pendingMove ? stageLabel(pendingMove.stage) : '' }}」。看板状态与列表进度独立，请重新选择列表视图中的进度。</p>
       <el-form label-position="top"><el-form-item label="列表视图进度"><el-select v-model="moveListStatus" style="width:100%" placeholder="请选择列表进度"><el-option v-for="status in moveStatuses" :key="status.code" :label="statusLabel(status.code)" :value="status.code" /></el-select></el-form-item></el-form>
-      <template #footer><el-button @click="cancelBoardMove">取消移动</el-button><el-button type="primary" @click="confirmBoardMove">确认更新</el-button></template>
+      <template #footer><el-button :disabled="moving" @click="cancelBoardMove">取消移动</el-button><el-button type="primary" :loading="moving" @click="confirmBoardMove">确认更新</el-button></template>
     </el-dialog>
 
     <el-dialog v-model="editDialog" title="编辑岗位投递" width="720">
       <el-form :model="editForm" label-position="top"><div class="form-two-col"><el-form-item label="公司名称" required><el-input v-model="editForm.companyName" /></el-form-item><el-form-item label="岗位名称" required><el-input v-model="editForm.positionName" /></el-form-item><el-form-item label="招聘类型"><el-select v-model="editForm.recruitmentType" style="width:100%"><el-option v-for="(label, code) in recruitmentLabels" :key="code" :label="label" :value="code" /><el-option label="校招 / 实习" value="CAMPUS" /></el-select></el-form-item><el-form-item label="当前进度"><el-select v-model="editForm.statusCode" style="width:100%" @change="onEditStatusChange"><el-option v-for="status in statuses" :key="status.code" :label="statusLabel(status.code)" :value="status.code" /><el-option key="manage-status" value="__MANAGE_STATUSES__" label="⚙ 管理进度" /></el-select></el-form-item><el-form-item label="工作地点"><el-input v-model="editForm.location" /></el-form-item><el-form-item label="跟进日期"><el-date-picker v-model="editForm.followUpDate" value-format="YYYY-MM-DD" style="width:100%" /></el-form-item></div><el-form-item label="岗位链接"><el-input v-model="editForm.jdUrl" /></el-form-item><el-form-item label="岗位描述 / JD"><el-input v-model="editForm.jdText" type="textarea" :autosize="{ minRows: 6, maxRows: 14 }" /></el-form-item></el-form>
-      <template #footer><el-button @click="editDialog = false">取消</el-button><el-button type="primary" @click="saveEdit">保存岗位</el-button></template>
+      <template #footer><el-button :disabled="savingEdit" @click="editDialog = false">取消</el-button><el-button type="primary" :loading="savingEdit" @click="saveEdit">保存岗位</el-button></template>
     </el-dialog>
   </div>
 </template>

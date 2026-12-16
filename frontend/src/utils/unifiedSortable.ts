@@ -1,6 +1,7 @@
 import Sortable, { type Options } from 'sortablejs'
 
-const MOBILE_QUERY = '(pointer: coarse), (max-width: 767px)'
+export const TOUCH_DRAG_MEDIA_QUERY = '(pointer: coarse), (max-width: 767px)'
+const MOBILE_QUERY = TOUCH_DRAG_MEDIA_QUERY
 
 export function isTouchDragDisabled() {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -31,6 +32,7 @@ export function createUnifiedSortable(el: HTMLElement, options: Options = {}): S
     scrollSpeed: 10,
     preventOnFilter: false,
     ...options,
+    disabled: Boolean(options.disabled) || isTouchDragDisabled(),
     filter: typeof options.filter === 'function' ? options.filter : userFilter,
     ghostClass: 'drag-b-ghost',
     chosenClass: 'drag-b-chosen',

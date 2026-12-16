@@ -6,10 +6,11 @@ import { createUnifiedSortable, isTouchDragDisabled } from '../utils/unifiedSort
 import { businessDateString } from '../utils/businessDate'
 import { ElMessage } from 'element-plus'
 import { addDaysToYmd, formatMonthDay as formatDate, formatShortRelativeYmd as shortRelativeDate, formatYmd, nextMondayYmd, parseYmd, weekdayLabel } from '../utils/dateFormat'
-import { getErrorMessage, isConfirmCancelled } from '../utils/apiError'
+import { isConfirmCancelled, notifyApiError } from '../utils/apiError'
 import { confirmDelete } from '../utils/confirmDialog'
-import { Check, Delete } from '@element-plus/icons-vue'
-import PencilIcon from '../components/PencilIcon.vue'
+import { Check } from '@element-plus/icons-vue'
+import ActionButton from '../components/ActionButton.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { api } from '../api/client'
 import type { Direction, Plan, TodoItem, TodoRepeatRule, TodoRepeatUnit } from '../types'
 
@@ -200,7 +201,7 @@ function setupDashboardSortables() {
           await load()
         } catch (error: any) {
           try { await load() } catch { /* 保留原有错误提示 */ }
-          ElMessage.error(getErrorMessage(error, '待办顺序保存失败，已恢复服务器顺序'))
+          notifyApiError(error, '待办顺序保存失败，已恢复服务器顺序')
         }
       },
     }))
@@ -219,7 +220,7 @@ async function saveDashboardLayout(nextLayout: DashboardLayout, failureMessage: 
     }
   } catch (error: any) {
     try { await load() } catch { /* 保留保存失败的提示 */ }
-    ElMessage.error(getErrorMessage(error, failureMessage))
+    notifyApiError(error, failureMessage)
   }
 }
 
@@ -230,7 +231,7 @@ async function load() {
     const [dashboardResponse, directionResponse, planResponse, todoResponse, layoutResponse] = await Promise.all([api.get('/dashboard', { params: { includeDetails: false } }), api.get('/study-directions'), api.get('/study-plans'), api.get('/todos'), api.get('/dashboard/layout')])
     data.value = dashboardResponse.data; directions.value = directionResponse.data; plans.value = planResponse.data; todoItems.value = todoResponse.data
       dashboardLayout.value = { ...layoutResponse.data, topLevelCardOrder: layoutResponse.data.topLevelCardOrder }
-  } catch { ElMessage.error('仪表盘加载失败，请稍后重试') } finally { loading.value = false; void nextTick(setupDashboardSortables) }
+  } catch (error) { notifyApiError(error, '仪表盘加载失败，请稍后重试') } finally { loading.value = false; void nextTick(setupDashboardSortables) }
 }
 
 function isOverdueTodo(todo: TodoItem) {
@@ -410,7 +411,7 @@ async function schedulePendingToToday(todo: TodoItem) {
     await loadTodos()
     ElMessage.success('已排入「今天」')
   } catch (error: any) {
-    ElMessage.error(getErrorMessage(error, '排期失败，请稍后重试'))
+    notifyApiError(error, '排期失败，请稍后重试')
   }
 }
 
@@ -453,7 +454,7 @@ async function saveTodo() {
     ElMessage.success(wasEditing ? '事项已保存' : '事项已添加')
     resetTodoForm()
   } catch (error: any) {
-    ElMessage.error(getErrorMessage(error, wasEditing ? '事项保存失败，请稍后重试' : '事项添加失败，请稍后重试'))
+    notifyApiError(error, wasEditing ? '事项保存失败，请稍后重试' : '事项添加失败，请稍后重试')
   } finally {
     todoSaving.value = false
   }
@@ -470,18 +471,18 @@ async function deleteEditingTodo() {
     await loadTodos()
     ElMessage.success('事项已删除')
   } catch (error: any) {
-    if (!isConfirmCancelled(error)) ElMessage.error('事项删除失败，请稍后重试')
+    if (!isConfirmCancelled(error)) notifyApiError(error, '事项删除失败，请稍后重试')
   }
 }
 
 async function toggleTodo(todo: TodoItem) {
-  try { await api.patch('/todos/' + todo.id + '/completion', { completed: !todo.completed }); await loadTodos(); ElMessage.success(todo.completed ? '事项已恢复' : '事项已完成') } catch (error: any) { ElMessage.error(getErrorMessage(error, '事项状态更新失败，请稍后重试')) }
+  try { await api.patch('/todos/' + todo.id + '/completion', { completed: !todo.completed }); await loadTodos(); ElMessage.success(todo.completed ? '事项已恢复' : '事项已完成') } catch (error: any) { notifyApiError(error, '事项状态更新失败，请稍后重试') }
 }
 async function removeTodo(todo: TodoItem) {
   try {
     await confirmDelete('删除事项', `确定删除「${todo.title}」吗？`)
     await api.delete(`/todos/${todo.id}`); await loadTodos(); ElMessage.success('事项已删除')
-  } catch (error: any) { if (!isConfirmCancelled(error)) ElMessage.error('事项删除失败，请稍后重试') }
+  } catch (error: any) { if (!isConfirmCancelled(error)) notifyApiError(error, '事项删除失败，请稍后重试') }
 }
 function studyStatusLabel(status: DirectionSummary['status']) { return status === 'IN_PROGRESS' ? '学习中' : status === 'COMPLETED' ? '已完成' : '未开始' }
 function repeatRuleChanged(value: TodoRepeatRule) {
@@ -509,19 +510,19 @@ onUnmounted(destroyDashboardSortables)
       <div class="dashboard-left-column">
       <section class="card dashboard-primary-card dashboard-top-level-card" data-top-level-key="learning">
         <div class="section-heading"><div><span class="section-kicker">学习安排</span><h2>当前学习</h2></div><el-button text @click="$router.push('/study/plans')">查看全部</el-button></div>
-        <div class="current-learning-card"><div v-if="currentLearning.length" class="current-learning-list"><article v-for="summary in currentLearning" :key="summary.direction.id" :data-direction-id="summary.direction.id" class="current-learning-item"><div class="current-learning-heading"><strong>{{ summary.direction.name }}</strong><span :class="['study-summary-status', `is-${summary.status.toLowerCase()}`]">{{ studyStatusLabel(summary.status) }}</span></div><div class="current-learning-plan"><span>{{ summary.focusPlan?.title || '还没有学习计划' }}</span><b>{{ summary.progress }}%</b></div><div class="current-learning-progress" role="progressbar" :aria-valuenow="summary.progress" aria-valuemin="0" aria-valuemax="100"><span :style="{ width: `${summary.progress}%` }"></span></div><small v-if="summary.status === 'COMPLETED'">全部 {{ summary.plans.length }} 个学习计划已完成</small><small v-else-if="!summary.focusPlan">添加一个学习计划，开始行动</small></article></div><div v-else class="dashboard-empty-state"><p>{{ directions.length ? '当前没有未完成的学习方向' : '还没有学习方向' }}</p><button type="button" @click="$router.push('/study/plans')">去创建学习方向</button></div><div v-if="completedLearning.length" class="completed-learning"><button type="button" class="completed-toggle" :aria-expanded="showCompletedLearning" @click="showCompletedLearning = !showCompletedLearning">{{ showCompletedLearning ? '收起' : '查看' }}已完成方向（{{ completedLearning.length }}）</button><div v-if="showCompletedLearning" class="completed-learning-list"><p v-for="summary in completedLearning" :key="summary.direction.id"><span>{{ summary.direction.name }}</span><span>已完成 · {{ summary.plans.length }} 个计划</span></p></div></div></div></section>
-        <section class="card dashboard-primary-card pipeline-card"><div class="section-heading"><div><span class="section-kicker">求职概览</span><h2>投递进程</h2></div><el-button text @click="$router.push('/jobs/list')">查看岗位</el-button></div><div class="pipeline-list pipeline-summary-list"><div v-for="item in funnel" :key="item.key" class="pipeline-row"><span><i class="status-dot" :class="item.key" />{{ item.label }}</span><b>{{ item.value }}</b></div><p v-if="!data.applications" class="empty-copy">还没有岗位投递记录</p></div></section>
+        <div class="current-learning-card"><div v-if="currentLearning.length" class="current-learning-list"><article v-for="summary in currentLearning" :key="summary.direction.id" :data-direction-id="summary.direction.id" class="current-learning-item"><div class="current-learning-heading"><strong>{{ summary.direction.name }}</strong><span :class="['study-summary-status', `is-${summary.status.toLowerCase()}`]">{{ studyStatusLabel(summary.status) }}</span></div><div class="current-learning-plan"><span>{{ summary.focusPlan?.title || '还没有学习计划' }}</span><b>{{ summary.progress }}%</b></div><div class="current-learning-progress" role="progressbar" :aria-valuenow="summary.progress" aria-valuemin="0" aria-valuemax="100"><span :style="{ width: `${summary.progress}%` }"></span></div><small v-if="summary.status === 'COMPLETED'">全部 {{ summary.plans.length }} 个学习计划已完成</small><small v-else-if="!summary.focusPlan">添加一个学习计划，开始行动</small></article></div><EmptyState v-else variant="compact" class="dashboard-empty-state" :title="directions.length ? '当前没有未完成的学习方向' : '还没有学习方向'"><el-button size="small" @click="$router.push('/study/plans')">去创建学习方向</el-button></EmptyState><div v-if="completedLearning.length" class="completed-learning"><button type="button" class="completed-toggle" :aria-expanded="showCompletedLearning" @click="showCompletedLearning = !showCompletedLearning">{{ showCompletedLearning ? '收起' : '查看' }}已完成方向（{{ completedLearning.length }}）</button><div v-if="showCompletedLearning" class="completed-learning-list"><p v-for="summary in completedLearning" :key="summary.direction.id"><span>{{ summary.direction.name }}</span><span>已完成 · {{ summary.plans.length }} 个计划</span></p></div></div></div></section>
+        <section class="card dashboard-primary-card pipeline-card"><div class="section-heading"><div><span class="section-kicker">求职概览</span><h2>投递进程</h2></div><el-button text @click="$router.push('/jobs/list')">查看岗位</el-button></div><div class="pipeline-list pipeline-summary-list"><div v-for="item in funnel" :key="item.key" class="pipeline-row"><span><i class="status-dot" :class="item.key" />{{ item.label }}</span><b>{{ item.value }}</b></div><EmptyState v-if="!data.applications" variant="compact" class="empty-copy" title="还没有岗位投递记录" /></div></section>
       </div>
 
       <div class="dashboard-right-column">
         <section class="card todo-card dashboard-top-level-card" data-top-level-key="todo">
           <div class="section-heading"><div><span class="section-kicker">安排</span><h2>待办与日程</h2></div><div class="todo-heading-actions"><el-button text class="todo-add-button" @click="openTodoDialog()">添加事项</el-button><el-button text @click="openAllTodos">查看全部</el-button></div></div>
           <template v-for="sectionKey in orderedTodoSections" :key="sectionKey">
-              <div v-if="sectionKey === 'TODAY'" class="todo-section todo-sortable-section" data-section-key="TODAY"><div class="todo-section-heading"><strong>今天</strong><span>{{ todayTodos.length }} 项安排</span></div><div v-if="todayTodos.length" class="todo-list"><div v-for="todo in todayTodos" :key="todo.id" :data-todo-id="todo.id" :class="['todo-row', { 'is-completed': todo.completed }]"><button class="todo-check" type="button" :aria-label="todo.completed ? `标记${todo.title}为未完成` : `完成${todo.title}`" @click="toggleTodo(todo)"><el-icon v-if="todo.completed"><Check /></el-icon></button><div class="todo-copy" @click="openTodoDialog(todo)"><strong>{{ todo.title }}</strong><div v-if="todo.dueTime || todo.repeatLabel || todoMeta(todo) || isOverdueTodo(todo)" class="todo-row-pills"><span v-if="isOverdueTodo(todo)" class="todo-pill is-overdue">已逾期 ({{ shortRelativeDate(todo.dueDate) }})</span><span v-if="todo.dueTime" class="todo-pill">{{ todo.dueTime }}</span><span v-if="todo.repeatLabel || todoMeta(todo)" class="todo-pill is-repeat">{{ todo.repeatLabel || todoMeta(todo) }}</span></div></div><div class="todo-actions"><button class="todo-action" type="button" aria-label="编辑事项" @click="openTodoDialog(todo)"><el-icon><PencilIcon /></el-icon></button><button class="todo-action" type="button" aria-label="删除事项" @click="removeTodo(todo)"><el-icon><Delete /></el-icon></button></div></div></div><p v-else class="todo-empty">今天还没有安排</p></div>
-              <div v-else-if="sectionKey === 'UPCOMING'" class="todo-section todo-sortable-section" data-section-key="UPCOMING"><div class="todo-section-heading"><strong>接下来</strong><span>已排期的未来事项</span></div><div v-if="upcomingTodos.length" class="todo-list todo-upcoming-list"><div v-for="todo in upcomingTodos" :key="todo.id" :data-todo-id="todo.id" class="todo-row todo-upcoming-row"><time class="todo-upcoming-time"><span>{{ formatDate(todo.occurrenceDate) }}</span><small>{{ todo.dueTime || '未设置时间' }}</small></time><div class="todo-copy" @click="openTodoDialog(todo)"><strong>{{ todo.title }}</strong><small v-if="todo.repeatDetail || todo.repeatLabel">{{ todo.repeatDetail || todo.repeatLabel }}</small></div><div class="todo-actions"><button class="todo-action" type="button" aria-label="编辑事项" @click="openTodoDialog(todo)"><el-icon><PencilIcon /></el-icon></button><button class="todo-action" type="button" aria-label="删除事项" @click="removeTodo(todo)"><el-icon><Delete /></el-icon></button></div></div></div><p v-else class="todo-empty">暂时没有已排期的事项</p></div>
-              <div v-else class="todo-section todo-sortable-section" data-section-key="PENDING"><div class="todo-section-heading"><strong>待推进</strong><span>尚未排期的待办事项</span></div><div v-if="visiblePendingTodos.length" class="todo-list"><div v-for="todo in visiblePendingTodos" :key="todo.id" :data-todo-id="todo.id" :class="['todo-row', { 'is-completed': todo.completed }]"><button class="todo-check" type="button" :aria-label="todo.completed ? `标记${todo.title}为未完成` : `完成${todo.title}`" @click="toggleTodo(todo)"><el-icon v-if="todo.completed"><Check /></el-icon></button><div class="todo-copy" @click="openTodoDialog(todo)"><strong>{{ todo.title }}</strong></div><div class="todo-actions"><button class="todo-quick-today-btn" type="button" @click="schedulePendingToToday(todo)">排到今天</button><button class="todo-action" type="button" aria-label="编辑事项" @click="openTodoDialog(todo)"><el-icon><PencilIcon /></el-icon></button><button class="todo-action" type="button" aria-label="删除事项" @click="removeTodo(todo)"><el-icon><Delete /></el-icon></button></div></div></div><p v-else class="todo-empty">还没有待推进事项</p><div v-if="remainingPendingCount" class="todo-more-row"><button type="button" @click="openAllTodos">还有 {{ remainingPendingCount }} 项待推进 <span>查看全部</span></button></div></div>
+              <div v-if="sectionKey === 'TODAY'" class="todo-section todo-sortable-section" data-section-key="TODAY"><div class="todo-section-heading"><strong>今天</strong><span>{{ todayTodos.length }} 项安排</span></div><div v-if="todayTodos.length" class="todo-list"><div v-for="todo in todayTodos" :key="todo.id" :data-todo-id="todo.id" :class="['todo-row', { 'is-completed': todo.completed }]"><button class="todo-check" type="button" :aria-label="todo.completed ? `标记${todo.title}为未完成` : `完成${todo.title}`" @click="toggleTodo(todo)"><el-icon v-if="todo.completed"><Check /></el-icon></button><div class="todo-copy" @click="openTodoDialog(todo)"><strong>{{ todo.title }}</strong><div v-if="todo.dueTime || todo.repeatLabel || todoMeta(todo) || isOverdueTodo(todo)" class="todo-row-pills"><span v-if="isOverdueTodo(todo)" class="todo-pill is-overdue">已逾期 ({{ shortRelativeDate(todo.dueDate) }})</span><span v-if="todo.dueTime" class="todo-pill">{{ todo.dueTime }}</span><span v-if="todo.repeatLabel || todoMeta(todo)" class="todo-pill is-repeat">{{ todo.repeatLabel || todoMeta(todo) }}</span></div></div><div class="todo-actions"><ActionButton compact kind="edit" label="编辑事项" @click="openTodoDialog(todo)" /><ActionButton compact kind="delete" label="删除事项" @click="removeTodo(todo)" /></div></div></div><p v-else class="todo-empty">今天还没有安排</p></div>
+              <div v-else-if="sectionKey === 'UPCOMING'" class="todo-section todo-sortable-section" data-section-key="UPCOMING"><div class="todo-section-heading"><strong>接下来</strong><span>已排期的未来事项</span></div><div v-if="upcomingTodos.length" class="todo-list todo-upcoming-list"><div v-for="todo in upcomingTodos" :key="todo.id" :data-todo-id="todo.id" class="todo-row todo-upcoming-row"><time class="todo-upcoming-time"><span>{{ formatDate(todo.occurrenceDate) }}</span><small>{{ todo.dueTime || '未设置时间' }}</small></time><div class="todo-copy" @click="openTodoDialog(todo)"><strong>{{ todo.title }}</strong><small v-if="todo.repeatDetail || todo.repeatLabel">{{ todo.repeatDetail || todo.repeatLabel }}</small></div><div class="todo-actions"><ActionButton compact kind="edit" label="编辑事项" @click="openTodoDialog(todo)" /><ActionButton compact kind="delete" label="删除事项" @click="removeTodo(todo)" /></div></div></div><p v-else class="todo-empty">暂时没有已排期的事项</p></div>
+              <div v-else class="todo-section todo-sortable-section" data-section-key="PENDING"><div class="todo-section-heading"><strong>待推进</strong><span>尚未排期的待办事项</span></div><div v-if="visiblePendingTodos.length" class="todo-list"><div v-for="todo in visiblePendingTodos" :key="todo.id" :data-todo-id="todo.id" :class="['todo-row', { 'is-completed': todo.completed }]"><button class="todo-check" type="button" :aria-label="todo.completed ? `标记${todo.title}为未完成` : `完成${todo.title}`" @click="toggleTodo(todo)"><el-icon v-if="todo.completed"><Check /></el-icon></button><div class="todo-copy" @click="openTodoDialog(todo)"><strong>{{ todo.title }}</strong></div><div class="todo-actions"><button class="todo-quick-today-btn" type="button" @click="schedulePendingToToday(todo)">排到今天</button><ActionButton compact kind="edit" label="编辑事项" @click="openTodoDialog(todo)" /><ActionButton compact kind="delete" label="删除事项" @click="removeTodo(todo)" /></div></div></div><p v-else class="todo-empty">还没有待推进事项</p><div v-if="remainingPendingCount" class="todo-more-row"><button type="button" @click="openAllTodos">还有 {{ remainingPendingCount }} 项待推进 <span>查看全部</span></button></div></div>
             </template>
-          <div v-if="completedTodos.length" class="completed-todos"><button class="completed-toggle" type="button" :aria-expanded="showCompletedTodos" @click="showCompletedTodos = !showCompletedTodos">{{ showCompletedTodos ? '收起' : '查看' }}已完成（{{ completedTodos.length }}）</button><div v-if="showCompletedTodos" class="todo-list"><div v-for="todo in completedTodos" :key="todo.id" class="todo-row is-completed"><button class="todo-check" type="button" :aria-label="`标记${todo.title}为未完成`" @click="toggleTodo(todo)"><el-icon><Check /></el-icon></button><div class="todo-copy"><strong>{{ todo.title }}</strong></div><div class="todo-actions"><button class="todo-action" type="button" aria-label="编辑事项" @click="openTodoDialog(todo)"><el-icon><PencilIcon /></el-icon></button><button class="todo-action" type="button" aria-label="删除事项" @click="removeTodo(todo)"><el-icon><Delete /></el-icon></button></div></div></div></div>
+          <div v-if="completedTodos.length" class="completed-todos"><button class="completed-toggle" type="button" :aria-expanded="showCompletedTodos" @click="showCompletedTodos = !showCompletedTodos">{{ showCompletedTodos ? '收起' : '查看' }}已完成（{{ completedTodos.length }}）</button><div v-if="showCompletedTodos" class="todo-list"><div v-for="todo in completedTodos" :key="todo.id" class="todo-row is-completed"><button class="todo-check" type="button" :aria-label="`标记${todo.title}为未完成`" @click="toggleTodo(todo)"><el-icon><Check /></el-icon></button><div class="todo-copy"><strong>{{ todo.title }}</strong></div><div class="todo-actions"><ActionButton compact kind="edit" label="编辑事项" @click="openTodoDialog(todo)" /><ActionButton compact kind="delete" label="删除事项" @click="removeTodo(todo)" /></div></div></div></div>
           </section>
 
     
@@ -538,11 +539,11 @@ onUnmounted(destroyDashboardSortables)
             <span>事项内容</span>
             <small>{{ todoForm.title.length }} / 200</small>
           </label>
-          <input
+          <el-input
             v-model="todoForm.title"
             class="todo-title-input"
-            type="text"
             maxlength="200"
+            clearable
             placeholder="例如：完成组会 PPT、晚间复盘面试题"
             @keyup.enter="saveTodo"
           />
@@ -640,18 +641,18 @@ onUnmounted(destroyDashboardSortables)
 
       <template #footer>
         <div class="todo-dialog-footer">
-          <button v-if="isEditingTodo" type="button" class="todo-modal-btn danger-ghost" @click="deleteEditingTodo">删除事项</button>
+          <el-button v-if="isEditingTodo" text type="danger" :disabled="todoSaving" @click="deleteEditingTodo">删除事项</el-button>
           <div class="todo-dialog-footer-right">
-            <button type="button" class="todo-modal-btn" @click="todoDialog = false">取消</button>
-            <button type="button" class="todo-modal-btn primary" :disabled="todoSaving" @click="saveTodo">
-              {{ todoSaving ? '保存中…' : (isEditingTodo ? '保存修改' : '添加事项') }}
-            </button>
+            <el-button :disabled="todoSaving" @click="todoDialog = false">取消</el-button>
+            <el-button type="primary" :loading="todoSaving" @click="saveTodo">
+              {{ isEditingTodo ? '保存修改' : '添加事项' }}
+            </el-button>
           </div>
         </div>
       </template>
     </el-dialog>
 
-<el-dialog v-model="allTodoDialog" title="全部待办与日程" width="680"><div v-if="todoItems.length" class="todo-all-list"><div v-for="todo in todoItems" :key="`${todo.id}-${todo.section}`" :class="['todo-row', { 'is-completed': todo.completed }]"><button class="todo-check" type="button" :aria-label="todo.completed ? `标记${todo.title}为未完成` : `完成${todo.title}`" @click="toggleTodo(todo)"><el-icon v-if="todo.completed"><Check /></el-icon></button><div class="todo-copy"><strong>{{ todo.title }}</strong><small>{{ todo.section === 'TODAY' ? '今天' : todo.section === 'UPCOMING' ? formatDate(todo.occurrenceDate) : '待推进' }}<template v-if="todoMeta(todo)"> · {{ todoMeta(todo) }}</template></small></div><div class="todo-actions"><button class="todo-action" type="button" aria-label="编辑事项" @click="openTodoDialog(todo)"><el-icon><PencilIcon /></el-icon></button><button class="todo-action" type="button" aria-label="删除事项" @click="removeTodo(todo)"><el-icon><Delete /></el-icon></button></div></div></div><p v-else class="todo-empty">还没有事项</p></el-dialog>
+<el-dialog v-model="allTodoDialog" title="全部待办与日程" width="680"><div v-if="todoItems.length" class="todo-all-list"><div v-for="todo in todoItems" :key="`${todo.id}-${todo.section}`" :class="['todo-row', { 'is-completed': todo.completed }]"><button class="todo-check" type="button" :aria-label="todo.completed ? `标记${todo.title}为未完成` : `完成${todo.title}`" @click="toggleTodo(todo)"><el-icon v-if="todo.completed"><Check /></el-icon></button><div class="todo-copy"><strong>{{ todo.title }}</strong><small>{{ todo.section === 'TODAY' ? '今天' : todo.section === 'UPCOMING' ? formatDate(todo.occurrenceDate) : '待推进' }}<template v-if="todoMeta(todo)"> · {{ todoMeta(todo) }}</template></small></div><div class="todo-actions"><ActionButton compact kind="edit" label="编辑事项" @click="openTodoDialog(todo)" /><ActionButton compact kind="delete" label="删除事项" @click="removeTodo(todo)" /></div></div></div><p v-else class="todo-empty">还没有事项</p></el-dialog>
 
   
   </div>

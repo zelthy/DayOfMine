@@ -2,8 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { formatNoteFullDate as fullDate, formatNoteListDate as listDate, formatTimeHm } from '../utils/dateFormat'
-import { getErrorMessage } from '../utils/apiError'
+import { formatNoteDateTime as date, formatNoteFullDate as fullDate, formatNoteListDate as listDate, formatNoteRelativeDate as relativeDate } from '../utils/dateFormat'
+import { notifyApiError } from '../utils/apiError'
 import { confirmAction, confirmDelete } from '../utils/confirmDialog'
 import {
   Plus, Search, Notebook, Top, Box, Download, ArrowLeft,
@@ -139,27 +139,6 @@ function plainExcerpt(body: string) {
     .replace(/\s+/g, ' ')
     .trim()
   return cleaned || '还没有正文，写下第一个想法…'
-}
-
-function dayLabel(value: string) {
-  const now = new Date()
-  const day = new Date(value)
-  if (day.toDateString() === now.toDateString()) return '今天'
-  now.setDate(now.getDate() - 1)
-  return day.toDateString() === now.toDateString() ? '昨天' : '更早'
-}
-
-function relativeDate(value: string) {
-  const label = dayLabel(value)
-  return label === '更早' ? date(value) : `${label} ${formatTimeHm(value)}`
-}
-
-function date(value: string, full = false) {
-  const updated = new Date(value)
-  const options: Intl.DateTimeFormatOptions = { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }
-  if (full || updated.getFullYear() !== new Date().getFullYear()) options.year = 'numeric'
-  if (full) options.second = '2-digit'
-  return new Intl.DateTimeFormat('zh-CN', options).format(updated)
 }
 
 function normalizeBodySize(value: unknown) {
@@ -546,11 +525,11 @@ async function finishPointerDrag(cancelled: boolean) {
     notes.value.forEach(n => {
       if (orderMap.has(n.id)) n.sortOrder = orderMap.get(n.id)
     })
-  } catch {
+  } catch (error) {
     notes.value.forEach(n => {
       n.sortOrder = state.prevOrders.get(n.id)
     })
-    ElMessage.error('排序保存失败，请重试')
+    notifyApiError(error, '排序保存失败，请重试')
   }
 }
 
@@ -684,7 +663,7 @@ async function uploadAndInsertImages(rawFiles: File[], targetNote: NoteRecord) {
   let successCount = 0
   for (const file of files) {
     if (file.size > 10 * 1024 * 1024) {
-      ElMessage.error(`${file.name || '图片'} 超过 10 MB 限制`)
+      ElMessage.warning(`${file.name || '图片'} 超过 10 MB 限制`)
       continue
     }
     const token = `![正在上传图片…](#uploading-${++uploadTokenSeq})`
@@ -711,8 +690,7 @@ async function uploadAndInsertImages(rawFiles: File[], targetNote: NoteRecord) {
         latest.body = latest.body.replace(token, '')
         resizeWindow()
       }
-      const msg = getErrorMessage(error, '')
-      ElMessage.error(msg || '图片上传失败，请重试')
+      notifyApiError(error, '图片上传失败，请重试')
     }
   }
   if (successCount > 0) {
@@ -839,7 +817,7 @@ async function deleteNote() {
       sync.dirty.add(note.id)
       sync.errors.set(note.id, { message: '笔记已在其他窗口更新，请导出当前内容后重新载入。', conflict: true })
     } else {
-      ElMessage.error('删除失败，请重试')
+      notifyApiError(error, '删除失败，请重试')
     }
   } finally {
     actionBusy.value = false

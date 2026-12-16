@@ -21,11 +21,14 @@
         </div>
       </header>
 
-      <div v-if="!loading && !jobGroups.length" class="page-empty app-empty">
-        <strong>为下一次面试，做好准备</strong>
-        <span>添加一场面试后，在这里记录面试题和复盘。</span>
+      <EmptyState
+        v-if="!loading && !jobGroups.length"
+        class="page-empty"
+        title="为下一次面试，做好准备"
+        description="添加一场面试后，在这里记录面试题和复盘。"
+      >
         <el-button type="primary" @click="openRoundDialog()">添加第一场面试</el-button>
-      </div>
+      </EmptyState>
 
       <div v-else class="job-list">
         <article v-for="job in jobGroups" :key="job.id" class="job-block">
@@ -86,11 +89,10 @@
                     </button>
                   </header>
 
-                  <div v-if="!round.questions?.length" class="detail-empty">
-                    <el-icon><ChatLineSquare /></el-icon>
-                    <span>还没有记录面试题</span>
-                    <button class="text-btn" type="button" @click="openQuestionDialog(round)">添加第一道题</button>
-                  </div>
+                  <EmptyState v-if="!round.questions?.length" variant="compact" class="detail-empty" title="还没有记录面试题">
+                    <template #icon><el-icon><ChatLineSquare /></el-icon></template>
+                    <el-button size="small" @click="openQuestionDialog(round)">添加第一道题</el-button>
+                  </EmptyState>
                   <div v-else class="question-list">
                     <article v-for="question in round.questions" :key="question.id" class="question-row">
                       <div class="question-copy">
@@ -102,8 +104,8 @@
                         <div v-if="question.answerNote" class="answer-note">补充：{{ question.answerNote }}</div>
                       </div>
                       <div class="row-actions">
-                        <button class="icon-btn subtle" type="button" aria-label="编辑面试题" @click="openQuestionDialog(round, question)"><el-icon><Edit /></el-icon></button>
-                        <button class="icon-btn subtle danger" type="button" aria-label="删除面试题" @click="removeQuestion(round, question)"><el-icon><Delete /></el-icon></button>
+                        <ActionButton compact kind="edit" label="编辑面试题" @click="openQuestionDialog(round, question)" />
+                        <ActionButton compact kind="delete" label="删除面试题" @click="removeQuestion(round, question)" />
                       </div>
                     </article>
                   </div>
@@ -361,9 +363,11 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { formatDateTimeShort, toLocalDate, toLocalTime } from '../utils/dateFormat'
-import { getErrorMessage, isConfirmCancelled } from '../utils/apiError'
+import { isConfirmCancelled, notifyApiError } from '../utils/apiError'
 import { confirmDelete } from '../utils/confirmDialog'
 import { ArrowDown, ChatLineSquare, CircleCheck, Delete, Edit, MoreFilled, Clock } from '@element-plus/icons-vue'
+import ActionButton from '../components/ActionButton.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { api } from '../api/client'
 
 type Job = { id: number; companyName: string; positionName: string; status?: string; statusCode?: string }
@@ -455,7 +459,7 @@ function jobStatus(job: JobGroup) {
   return job.status || '面试进度'
 }
 function latestSchedule(job: JobGroup) {
-  const scheduled = job.rounds.map(round => round.scheduledAt).filter(Boolean).sort().reverse()[0]
+  const scheduled = job.rounds.map(round => round.scheduledAt).filter((v): v is string => Boolean(v)).sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0]
   return scheduled ? formatRoundDate(scheduled) : '暂无安排时间'
 }
 function answerStatusText(status?: string) {
@@ -610,8 +614,8 @@ async function deleteInterviewOption(option: InterviewOption) {
     optionManagerType.value = null
     ElMessage.success(option.optionType === 'INTERVIEW_TYPE' ? '面试类型已删除' : '面试形式已删除')
   } catch (error: any) {
-    if (error === 'cancel' || error === 'close') return
-    ElMessage.error(getErrorMessage(error, '删除失败，请稍后重试'))
+    if (isConfirmCancelled(error)) return
+    notifyApiError(error, '删除失败，请稍后重试')
   }
 }
 
@@ -631,8 +635,8 @@ async function addInterviewOption(type: 'INTERVIEW_TYPE' | 'INTERVIEW_FORMAT') {
       syncOptionLabels()
       ElMessage.success(label + '已添加')
     } catch (error: any) {
-      if (error === 'cancel' || error === 'close' || error?.action === 'cancel' || error?.action === 'close') return
-      ElMessage.error(getErrorMessage(error, label + '添加失败'))
+      if (isConfirmCancelled(error)) return
+      notifyApiError(error, label + '添加失败')
     }
   }
 function openRoundDialog(jobId?: number) {
@@ -727,7 +731,7 @@ async function removeQuestion(round: Round, question: Question) {
     round.detailsLoaded = false
     await loadRoundDetails(round)
   } catch (error: any) {
-    if (!isConfirmCancelled(error)) ElMessage.error('删除失败，请稍后重试。')
+    if (!isConfirmCancelled(error)) notifyApiError(error, '删除失败，请稍后重试。')
   }
 }
 function openReviewDialog(round: Round) {
@@ -780,7 +784,7 @@ async function removeRound(round: Round) {
     ElMessage.success('面试轮次已删除')
     await loadData()
   } catch (error: any) {
-    if (!isConfirmCancelled(error)) ElMessage.error('删除失败，请稍后重试。')
+    if (!isConfirmCancelled(error)) notifyApiError(error, '删除失败，请稍后重试。')
   }
 }
 function closeDialog() {
@@ -873,13 +877,13 @@ onMounted(loadData)
 .form-grid .field { margin-top: 0; }
 .field.full { grid-column: 1 / -1; }
 .form-error { margin: 14px 0 0; color: #b42318; font-size: 13px; }
-@media (max-width: 840px) {
+@media (max-width: 900px) {
   .round-summary { grid-template-columns: minmax(130px, 1fr) auto 20px; }
   .round-date { grid-column: 1 / 2; grid-row: 2; }
   .round-facts { grid-column: 2 / 3; grid-row: 2; }
   .round-detail { grid-template-columns: 1fr; }
 }
-@media (max-width: 620px) {
+@media (max-width: 760px) {
   .interviews-page { padding: 22px 14px 40px; }
   .job-head, .shell-head { align-items: stretch; flex-direction: column; }
   .job-actions { justify-content: flex-start; }

@@ -30,6 +30,20 @@ public class AuthService {
   }
 
   public Session login(String identity, String password) {
+    if (access.isSingleUser()) {
+      User u = (identity != null && !identity.isBlank())
+          ? users.findByUsernameIgnoreCaseOrEmailIgnoreCase(identity, identity)
+              .orElseThrow(() -> new BadCredentialsException("密码不正确，请重试"))
+          : users.findById(access.ownerId())
+              .orElseThrow(() -> new BadCredentialsException("密码不正确，请重试"));
+      if (!access.allows(u) || !encoder.matches(password, u.passwordHash)) {
+        throw new BadCredentialsException("密码不正确，请重试");
+      }
+      return session(u);
+    }
+    if (identity == null || identity.isBlank()) {
+      throw new BadCredentialsException("用户名或密码错误");
+    }
     User u = users.findByUsernameIgnoreCaseOrEmailIgnoreCase(identity, identity)
         .orElseThrow(() -> new BadCredentialsException("用户名或密码错误"));
     if (!access.allows(u) || !encoder.matches(password, u.passwordHash)) {

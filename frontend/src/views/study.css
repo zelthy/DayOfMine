@@ -602,7 +602,7 @@
 .study-roadmap-page .sr-task-title-line {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -623,22 +623,9 @@
   margin-top: 6px;
 }
 
-.study-roadmap-page .sr-res-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-
-.study-roadmap-page .sr-res-scope {
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--sr-ink-muted);
-}
-
 .study-roadmap-page .sr-res-link {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: 3px;
   padding: 2px 5px;
@@ -695,7 +682,7 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: filter 140ms var(--sr-ease), border-color 140ms var(--sr-ease);
+  transition: filter 140ms var(--sr-ease), border-color 140ms var(--sr-ease), background 140ms var(--sr-ease), color 140ms var(--sr-ease), padding 140ms var(--sr-ease);
 }
 
 .study-roadmap-page .sr-status-pill:hover {
@@ -708,6 +695,30 @@
   border-radius: 999px;
   background: #64748b;
   flex-shrink: 0;
+  transition: background 140ms var(--sr-ease);
+}
+
+.study-roadmap-page .sr-status-pill.is-todo {
+  background: transparent;
+  border-color: transparent;
+  color: #9ca3af;
+  padding: 0 6px;
+}
+
+.study-roadmap-page .sr-status-pill.is-todo .sr-status-dot {
+  background: #cbd5e1;
+}
+
+.study-roadmap-page .sr-task-row:hover .sr-status-pill.is-todo,
+.study-roadmap-page .sr-status-pill.is-todo:hover {
+  background: #f3f5f8;
+  border-color: #e2e6ee;
+  color: #475569;
+}
+
+.study-roadmap-page .sr-task-row:hover .sr-status-pill.is-todo .sr-status-dot,
+.study-roadmap-page .sr-status-pill.is-todo:hover .sr-status-dot {
+  background: #94a3b8;
 }
 
 .study-roadmap-page .sr-status-pill.is-doing {
@@ -794,33 +805,11 @@
 
 .sr-res-row {
   display: grid;
-  grid-template-columns: 1fr 1.4fr 1.4fr auto;
+  grid-template-columns: 1fr 1.8fr auto;
   gap: 8px;
   align-items: center;
 }
 
-.sr-res-del {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  appearance: none;
-  color: #8a93a3;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  transition: color 140ms ease;
-}
-
-.sr-res-del:hover {
-  background: transparent;
-  color: #14171f;
-}
 
 .sr-color-swatches {
   display: flex;

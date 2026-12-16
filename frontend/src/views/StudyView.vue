@@ -8,13 +8,14 @@ import { api } from '../api/client'
 import type { Direction, Plan, StudyRoadmap } from '../types'
 import { createUnifiedSortable, isTouchDragDisabled } from '../utils/unifiedSortable'
 import { confirmDelete } from '../utils/confirmDialog'
-import { getErrorMessage, isConfirmCancelled } from '../utils/apiError'
+import { isConfirmCancelled, notifyApiError } from '../utils/apiError'
 import PencilIcon from '../components/PencilIcon.vue'
+import ActionButton from '../components/ActionButton.vue'
+import EmptyState from '../components/EmptyState.vue'
 
 interface ResourceLink {
   label: string
   url: string
-  scope?: string
 }
 
 interface QuickLink {
@@ -139,7 +140,7 @@ async function saveGoal() {
     goalDialog.value = false
     ElMessage.success('已保存路线目标')
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '保存路线目标失败，请稍后重试'))
+    notifyApiError(error, '保存路线目标失败，请稍后重试')
   } finally {
     saving.value = false
   }
@@ -190,7 +191,7 @@ async function saveQuickLinks() {
     quickLinksDialog.value = false
     ElMessage.success('已保存常用链接')
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '保存常用链接失败，请稍后重试'))
+    notifyApiError(error, '保存常用链接失败，请稍后重试')
   } finally {
     saving.value = false
   }
@@ -247,8 +248,7 @@ function parseResources(raw?: string | null): ResourceLink[] {
           .map((item: any) => {
             const url = normalizeSafeUrl(String(item?.url || ''))
             const label = String(item?.label || item?.title || url || '').trim()
-            const scope = String(item?.scope || '').trim()
-            return url && label ? (scope ? { label, url, scope } : { label, url }) : null
+            return url && label ? { label, url } : null
           })
           .filter((x): x is ResourceLink => Boolean(x))
       }
@@ -285,7 +285,7 @@ function matchesTaskFilter(task: Plan): boolean {
   if (q) {
     const hay = [
       task.title,
-      ...parseResources(task.resources).map(r => `${r.label} ${r.scope || ''}`),
+      ...parseResources(task.resources).map(r => r.label),
     ]
       .join(' ')
       .toLowerCase()
@@ -334,7 +334,7 @@ async function loadData(preserveActive = true) {
       stageFilter.value = 'all'
     }
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '学习路线加载失败，请稍后重试'))
+    notifyApiError(error, '学习路线加载失败，请稍后重试')
   } finally {
     loading.value = false
     void nextTick(setupSortables)
@@ -431,7 +431,7 @@ function setupSortables() {
             const prev = prevStates.get(d.id)
             return prev ? { ...d, sortOrder: prev.sortOrder, stageCode: prev.stageCode } : d
           })
-          ElMessage.error(getErrorMessage(error, '阶段顺序保存失败，已恢复原顺序'))
+          notifyApiError(error, '阶段顺序保存失败，已恢复原顺序')
         }
       },
     })
@@ -497,7 +497,7 @@ function setupSortables() {
             await api.patch(`/study-plans/${planId}/move`, { directionId: targetStageId, sortOrder: clampedIndex })
           } catch (error) {
             plans.value = prevPlans
-            ElMessage.error(getErrorMessage(error, '任务顺序保存失败，已恢复原顺序'))
+            notifyApiError(error, '任务顺序保存失败，已恢复原顺序')
           }
         },
       }),
@@ -557,7 +557,7 @@ async function saveRoadmap() {
     roadmapDialog.value = false
     await loadData(true)
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '保存路线失败，请稍后重试'))
+    notifyApiError(error, '保存路线失败，请稍后重试')
   } finally {
     saving.value = false
   }
@@ -573,7 +573,7 @@ async function deleteCurrentRoadmap(rm: StudyRoadmap) {
     clearFilters()
     await loadData(false)
   } catch (error) {
-    if (!isConfirmCancelled(error)) ElMessage.error(getErrorMessage(error, '删除路线失败，请稍后重试'))
+    if (!isConfirmCancelled(error)) notifyApiError(error, '删除路线失败，请稍后重试')
   }
 }
 
@@ -630,7 +630,7 @@ async function saveStage() {
     stageDialog.value = false
     await loadData(true)
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '保存阶段失败，请稍后重试'))
+    notifyApiError(error, '保存阶段失败，请稍后重试')
   } finally {
     saving.value = false
   }
@@ -644,7 +644,7 @@ async function deleteStage(stage: Direction) {
     ElMessage.success('已删除阶段')
     await loadData(true)
   } catch (error) {
-    if (!isConfirmCancelled(error)) ElMessage.error(getErrorMessage(error, '删除阶段失败，请稍后重试'))
+    if (!isConfirmCancelled(error)) notifyApiError(error, '删除阶段失败，请稍后重试')
   }
 }
 
@@ -656,7 +656,7 @@ function openTaskModal(stageId: number, task?: Plan) {
     taskForm.directionId = task.directionId
     taskForm.title = task.title
     const parsed = parseResources(task.resources)
-    taskForm.resources = parsed.length ? parsed.map(r => ({ ...r })) : [{ label: '', url: '', scope: '' }]
+    taskForm.resources = parsed.length ? parsed.map(r => ({ label: r.label, url: r.url })) : [{ label: '', url: '' }]
     taskForm.status = task.status
     taskForm.priority = task.priority || 'MEDIUM'
     taskForm.progress = task.progress ?? 0
@@ -665,7 +665,7 @@ function openTaskModal(stageId: number, task?: Plan) {
     editingTaskId.value = null
     taskForm.directionId = stageId || roadmapStages.value[0]?.id || undefined
     taskForm.title = ''
-    taskForm.resources = [{ label: '', url: '', scope: '' }]
+    taskForm.resources = [{ label: '', url: '' }]
     taskForm.status = 'NOT_STARTED'
     taskForm.priority = 'MEDIUM'
     taskForm.progress = 0
@@ -675,7 +675,7 @@ function openTaskModal(stageId: number, task?: Plan) {
 }
 
 function addResourceRow() {
-  taskForm.resources.push({ label: '', url: '', scope: '' })
+  taskForm.resources.push({ label: '', url: '' })
 }
 
 function removeResourceRow(idx: number) {
@@ -692,11 +692,7 @@ async function saveTask() {
   if (!title || !taskForm.directionId) return ElMessage.warning('请填写所属阶段与任务名称')
 
   const cleanedResources = taskForm.resources
-    .map(r => {
-      const scope = (r.scope || '').trim()
-      const base = { label: r.label.trim(), url: r.url.trim() }
-      return scope ? { ...base, scope } : base
-    })
+    .map(r => ({ label: r.label.trim(), url: r.url.trim() }))
     .filter(r => r.label && r.url)
 
   const payload = {
@@ -721,7 +717,7 @@ async function saveTask() {
     taskDialog.value = false
     await loadData(true)
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '保存任务失败，请稍后重试'))
+    notifyApiError(error, '保存任务失败，请稍后重试')
   } finally {
     saving.value = false
   }
@@ -747,7 +743,7 @@ async function persistTaskStatus(task: Plan, nextStatus: string, nextProgress: n
   } catch (error) {
     task.status = prevStatus
     task.progress = prevProgress
-    ElMessage.error(getErrorMessage(error, '状态更新失败，请重试'))
+    notifyApiError(error, '状态更新失败，请重试')
   }
 }
 
@@ -769,7 +765,7 @@ async function deleteTask(task: Plan) {
     ElMessage.success('已删除任务')
     await loadData(true)
   } catch (error) {
-    if (!isConfirmCancelled(error)) ElMessage.error(getErrorMessage(error, '删除任务失败，请稍后重试'))
+    if (!isConfirmCancelled(error)) notifyApiError(error, '删除任务失败，请稍后重试')
   }
 }
 
@@ -976,7 +972,7 @@ onUnmounted(destroySortables)
         </div>
 
         <div class="sr-task-rows" :data-stage-id="item.stage.id">
-          <div v-if="!item.visibleTasks.length" class="sr-stage-empty">本阶段暂无任务</div>
+          <EmptyState v-if="!item.visibleTasks.length" variant="compact" class="sr-stage-empty" title="本阶段暂无任务" />
           <article
             v-for="task in item.visibleTasks"
             :key="task.id"
@@ -995,39 +991,37 @@ onUnmounted(destroySortables)
               <div class="sr-task-body">
                 <div class="sr-task-title-line">
                   <h3 class="sr-task-name">{{ task.title }}</h3>
+                  <button
+                    type="button"
+                    class="sr-status-pill"
+                    :class="statusPillClass(task.status)"
+                    title="点击切换状态"
+                    @click="cycleTaskStatus(task)"
+                  >
+                    <span class="sr-status-dot" />
+                    <span>{{ statusLabel(task.status) }}</span>
+                  </button>
                 </div>
 
                 <div v-if="parseResources(task.resources).length" class="sr-task-resources">
-                  <div v-for="(res, rIdx) in parseResources(task.resources)" :key="`${res.url}-${rIdx}`" class="sr-res-item">
-                    <a
-                      class="sr-res-link"
-                      :href="res.url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span>{{ res.label }}</span>
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M5 11L11 5M6 5h5v5" />
-                      </svg>
-                    </a>
-                    <span v-if="res.scope" class="sr-res-scope">{{ res.scope }}</span>
-                  </div>
+                  <a
+                    v-for="(res, rIdx) in parseResources(task.resources)"
+                    :key="`${res.url}-${rIdx}`"
+                    class="sr-res-link"
+                    :href="res.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>{{ res.label }}</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 11L11 5M6 5h5v5" />
+                    </svg>
+                  </a>
                 </div>
               </div>
             </div>
 
             <div class="sr-task-right">
-              <button
-                type="button"
-                class="sr-status-pill"
-                :class="statusPillClass(task.status)"
-                title="点击切换状态"
-                @click="cycleTaskStatus(task)"
-              >
-                <span class="sr-status-dot" />
-                <span>{{ statusLabel(task.status) }}</span>
-              </button>
-
               <div class="sr-row-more">
                 <el-dropdown trigger="click" @command="(cmd: string) => onTaskCommand(cmd, task)">
                   <button type="button" class="sr-icon-btn" aria-label="更多操作" @click.stop>
@@ -1047,12 +1041,14 @@ onUnmounted(destroySortables)
       </section>
     </main>
 
-    <div v-else-if="!loading" class="app-empty">
-      <strong>{{ roadmapStages.length ? '没有匹配的任务' : '还没有学习阶段' }}</strong>
-      <span>{{ roadmapStages.length ? '尝试调整搜索词或清除筛选条件。' : '点击右上角「+ 新增阶段」开始规划你的学习路线。' }}</span>
+    <EmptyState
+      v-else-if="!loading"
+      :title="roadmapStages.length ? '没有匹配的任务' : '还没有学习阶段'"
+      :description="roadmapStages.length ? '尝试调整搜索词或清除筛选条件。' : '点击右上角「+ 新增阶段」开始规划你的学习路线。'"
+    >
       <el-button v-if="hasFilter" @click="clearFilters">重置筛选</el-button>
       <el-button v-else type="primary" @click="openStageModal()">+ 新增阶段</el-button>
-    </div>
+    </EmptyState>
 
     <!-- Modal: Add / Edit Task -->
     <el-dialog
@@ -1090,8 +1086,7 @@ onUnmounted(destroySortables)
             <div v-for="(res, idx) in taskForm.resources" :key="idx" class="sr-res-row">
               <el-input v-model="res.label" placeholder="名称" />
               <el-input v-model="res.url" placeholder="https://..." />
-              <el-input v-model="res.scope" placeholder="学习范围（选填，如 仅看 P1–20）" />
-              <button type="button" class="sr-res-del" aria-label="移除链接" @click="removeResourceRow(idx)">×</button>
+              <ActionButton compact kind="delete" label="移除链接" @click="removeResourceRow(idx)" />
             </div>
           </div>
         </div>
@@ -1210,7 +1205,7 @@ onUnmounted(destroySortables)
             <div v-for="(lk, idx) in quickLinksDraft" :key="idx" class="sr-ql-edit-row">
               <el-input v-model="lk.label" placeholder="名称（如 LeetCode）" />
               <el-input v-model="lk.url" placeholder="https://..." />
-              <button type="button" class="sr-res-del" aria-label="移除链接" @click="removeQuickLinkRow(idx)">×</button>
+              <ActionButton compact kind="delete" label="移除链接" @click="removeQuickLinkRow(idx)" />
             </div>
           </div>
         </div>
